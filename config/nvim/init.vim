@@ -3,6 +3,9 @@
 
 " Section Plugins {{{
 call plug#begin('~/.config/nvim/plugged')
+" TODO check these plugins
+" garbas/vim-snipmate
+" honza/vim-snippets
 
 " colorschemes
 Plug 'chriskempson/base16-vim'
@@ -134,6 +137,10 @@ set backupdir=~/.vim-tmp,~/.tmp,~/tmp,/var/tmp,/tmp
 set directory=~/.vim-tmp,~/.tmp,~/tmp,/var/tmp,/tmp
 
 set laststatus=2 " show the satus line all the time
+
+
+let delimitMate_expand_cr = 1
+let delimitMate_expand_space = 1
 
 " }}}
 
@@ -563,6 +570,33 @@ nmap <leader>mq :MarkedQuit<cr>
 
 " toggle Limelight
 nmap <leader>f :Limelight!!<cr>
+
+" remap <CR> to indent html
+inoremap <leader><CR> <CR><C-o>==<C-o>O
+function! Expander()
+  let line   = getline(".")
+  let col    = col(".")
+  let first  = line[col-2]
+  let second = line[col-1]
+  let third  = line[col]
+
+  if first ==# ">"
+    if second ==# "<" && third ==# "/"
+      return "\<CR>\<C-o>==\<C-o>O"
+
+    else
+      return "\<CR>"
+
+    endif
+
+  else
+    return "\<CR>"
+
+  endif
+
+endfunction
+
+inoremap <expr> <CR> Expander()
 
 let g:neomake_javascript_jshint_maker = {
     \ 'args': ['--verbose'],
