@@ -1,3 +1,6 @@
+" run:
+" nvim +PlugInstall
+
 " Section Plugins {{{
 call plug#begin('~/.config/nvim/plugged')
 " TODO check these plugins
@@ -11,74 +14,77 @@ Plug 'rickharris/vim-monokai'
 
 
 " utilities
+Plug 'tpope/vim-obsession' " obsession.vim: continuously updated session files
 Plug 'ctrlpvim/ctrlp.vim' " fuzzy file finder, mapped to <leader>p
 Plug 'scrooloose/nerdtree', { 'on': ['NERDTreeToggle', 'NERDTreeFind'] } | Plug 'Xuyuanp/nerdtree-git-plugin' | Plug 'ryanoasis/vim-devicons' " file drawer
-Plug 'mileszs/ack.vim' " search inside files using ack. Same as command line ack utility, but use :Ack
-Plug 'Raimondi/delimitMate' " automatic closing of quotes, parenthesis, brackets, etc.
-Plug 'tpope/vim-commentary' " comment stuff out
-Plug 'tpope/vim-unimpaired' " mappings which are simply short normal mode aliases for commonly used ex commands
+" Plug 'mileszs/ack.vim' " search inside files using ack. Same as command line ack utility, but use :Ack
+" Plug 'Raimondi/delimitMate' " automatic closing of quotes, parenthesis, brackets, etc.
+" Plug 'tpope/vim-commentary' " comment stuff out
+" Plug 'tpope/vim-unimpaired' " mappings which are simply short normal mode aliases for commonly used ex commands
 " Plug 'tpope/vim-endwise' " automatically add end in ruby
-Plug 'tpope/vim-ragtag' " endings for html, xml, etc. - ehances surround
+" Plug 'tpope/vim-ragtag' " endings for html, xml, etc. - ehances surround
 Plug 'tpope/vim-surround' " mappings to easily delete, change and add such surroundings in pairs, such as quotes, parens, etc.
-Plug 'benmills/vimux' " tmux integration for vim
+Plug 'jiangmiao/auto-pairs' " Insert or delete brackets, parens, quotes in pair.
+" Plug 'benmills/vimux' " tmux integration for vim
 Plug 'vim-airline/vim-airline' " fancy statusline
 Plug 'vim-airline/vim-airline-themes' " themes for vim-airline
-Plug 'scrooloose/syntastic' " syntax checking for vim
-Plug 'benekastah/neomake' " neovim replacement for syntastic using neovim's job control functonality
+" Plug 'scrooloose/syntastic' " syntax checking for vim
+" Plug 'benekastah/neomake' " neovim replacement for syntastic using neovim's job control functonality
 Plug 'tpope/vim-fugitive' " amazing git wrapper for vim
 Plug 'airblade/vim-gitgutter' " A Vim plugin which shows a git diff in the gutter
 Plug 'tpope/vim-repeat' " enables repeating other supported plugins with the . command
-Plug 'garbas/vim-snipmate' " snippet manager
-Plug 'editorconfig/editorconfig-vim' " .editorconfig support
-Plug 'MarcWeber/vim-addon-mw-utils' " interpret a file by function and cache file automatically
-Plug 'tomtom/tlib_vim' " utility functions for vim
-Plug 'sotte/presenting.vim', { 'for': 'markdown' } " a simple tool for presenting slides in vim based on text files
+" Plug 'garbas/vim-snipmate' " snippet manager
+" Plug 'editorconfig/editorconfig-vim' " .editorconfig support
+" Plug 'MarcWeber/vim-addon-mw-utils' " interpret a file by function and cache file automatically
+" Plug 'tomtom/tlib_vim' " utility functions for vim
+" Plug 'sotte/presenting.vim', { 'for': 'markdown' } " a simple tool for presenting slides in vim based on text files
 Plug 'ervandew/supertab' " Perform all your vim insert mode completions with Tab
-Plug 'tpope/vim-dispatch' " asynchronous build and test dispatcher
-" Plug 'mtth/scratch.vim'
-" Plug 'tpope/vim-vinegar'
-" Plug 'tpope/vim-abolish'
-Plug 'AndrewRadev/splitjoin.vim' " single/multi line code handler: gS - split one line into multiple, gJ - combine multiple lines into one
-Plug 'vim-scripts/matchit.zip' " extended % matching
-Plug 'tpope/vim-sleuth' " detect indent style (tabs vs. spaces)
-Plug 'sickill/vim-pasta' " context-aware pasting
-Plug 'junegunn/goyo.vim', { 'on': 'Goyo' } " distraction-free writing
+" Plug 'tpope/vim-dispatch' " asynchronous build and test dispatcher
+" " Plug 'mtth/scratch.vim'
+" " Plug 'tpope/vim-vinegar'
+" " Plug 'tpope/vim-abolish'
+" Plug 'AndrewRadev/splitjoin.vim' " single/multi line code handler: gS - split one line into multiple, gJ - combine multiple lines into one
+" Plug 'vim-scripts/matchit.zip' " extended % matching
+" Plug 'tpope/vim-sleuth' " detect indent style (tabs vs. spaces)
+" Plug 'sickill/vim-pasta' " context-aware pasting
+" Plug 'junegunn/goyo.vim', { 'on': 'Goyo' } " distraction-free writing
 " Plug 'junegunn/limelight.vim', { 'on': 'Limelight' } " focus tool. Good for presentating with vim
-
-" language-specific plugins
+"
+" " language-specific plugins
 Plug 'mattn/emmet-vim', { 'for': 'html' } " emmet support for vim - easily create markdup wth CSS-like syntax
-Plug 'gregsexton/MatchTag', { 'for': 'html' } " match tags in html, similar to paren support
-Plug 'othree/html5.vim', { 'for': 'html' } " html5 support
-" Plug 'pangloss/vim-javascript', { 'for': 'javascript' } " JavaScript support
-Plug 'gavocanov/vim-js-indent', { 'for': 'javascript' } " JavaScript indent support
-Plug 'moll/vim-node', { 'for': 'javascript' } " node support
+" Plug 'gregsexton/MatchTag', { 'for': 'html' } " match tags in html, similar to paren support
+" Plug 'othree/html5.vim', { 'for': 'html' } " html5 support
+Plug 'pangloss/vim-javascript', { 'for': 'javascript' } " JavaScript support
+" Plug 'gavocanov/vim-js-indent', { 'for': 'javascript' } " JavaScript indent support
+" Plug 'moll/vim-node', { 'for': 'javascript' } " node support
 " Plug 'jelera/vim-javascript-syntax', { 'for': 'javascript' } " JavaScript syntax plugin
-Plug 'othree/yajs.vim', { 'for': 'javascript' } " JavaScript syntax plugin
-Plug 'mxw/vim-jsx', { 'for': 'jsx' } " JSX support
-Plug 'elzr/vim-json', { 'for': 'json' } " JSON support
-Plug 'othree/es.next.syntax.vim', { 'for': 'javascript' } " ES6 and beyond syntax
-" Plug 'Quramy/tsuquyomi', { 'for': 'typescript', 'do': 'npm install' } " extended typescript support - works as a client for TSServer
-Plug 'Shougo/vimproc.vim', { 'do': 'make' } " interactive command execution in vim
-Plug 'leafgarland/typescript-vim', { 'for': 'typescript' } " typescript support
-" Plug 'clausreinke/typescript-tools.vim', { 'for': 'typescript' } " typescript tools
-" Plug 'juvenn/mustache.vim', { 'for': 'mustache' } " mustache support
-Plug 'mustache/vim-mustache-handlebars' " mustach support
-Plug 'digitaltoad/vim-jade', { 'for': ['jade', 'pug'] } " jade support
-Plug 'cakebaker/scss-syntax.vim', { 'for': 'scss' } " sass scss syntax support
+" Plug 'othree/yajs.vim', { 'for': 'javascript' } " JavaScript syntax plugin
+" Plug 'mxw/vim-jsx', { 'for': 'jsx' } " JSX support
+" Plug 'elzr/vim-json', { 'for': 'json' } " JSON support
+" Plug 'othree/es.next.syntax.vim', { 'for': 'javascript' } " ES6 and beyond syntax
+" " Plug 'Quramy/tsuquyomi', { 'for': 'typescript', 'do': 'npm install' } " extended typescript support - works as a client for TSServer
+" Plug 'Shougo/vimproc.vim', { 'do': 'make' } " interactive command execution in vim
+" Plug 'leafgarland/typescript-vim', { 'for': 'typescript' } " typescript support
+" " Plug 'clausreinke/typescript-tools.vim', { 'for': 'typescript' } " typescript tools
+" " Plug 'juvenn/mustache.vim', { 'for': 'mustache' } " mustache support
+" Plug 'mustache/vim-mustache-handlebars' " mustach support
+" Plug 'digitaltoad/vim-jade', { 'for': ['jade', 'pug'] } " jade support
+" Plug 'cakebaker/scss-syntax.vim', { 'for': 'scss' } " sass scss syntax support
 Plug 'wavded/vim-stylus', { 'for': ['stylus', 'markdown'] } " markdown support
-Plug 'groenewege/vim-less', { 'for': 'less' } " less support
-Plug 'ap/vim-css-color', { 'for': ['css','stylus','scss'] } " set the background of hex color values to the color
-Plug 'hail2u/vim-css3-syntax', { 'for': 'css' } " CSS3 syntax support
-Plug 'itspriddle/vim-marked', { 'for': 'markdown', 'on': 'MarkedOpen' } " Open markdown files in Marked.app - mapped to <leader>m
-Plug 'tpope/vim-markdown', { 'for': 'markdown' } " markdown support
-Plug 'fatih/vim-go', { 'for': 'go' } " go support
-Plug 'timcharper/textile.vim', { 'for': 'textile' } " textile support
-Plug 'tclem/vim-arduino' " arduino support - compile wihtout needing to open the arduino IDE
+" Plug 'groenewege/vim-less', { 'for': 'less' } " less support
+" Plug 'ap/vim-css-color', { 'for': ['css','stylus','scss'] } " set the background of hex color values to the color
+" Plug 'hail2u/vim-css3-syntax', { 'for': 'css' } " CSS3 syntax support
+" Plug 'itspriddle/vim-marked', { 'for': 'markdown', 'on': 'MarkedOpen' } " Open markdown files in Marked.app - mapped to <leader>m
+" Plug 'tpope/vim-markdown', { 'for': 'markdown' } " markdown support
+" Plug 'fatih/vim-go', { 'for': 'go' } " go support
+" Plug 'timcharper/textile.vim', { 'for': 'textile' } " textile support
+" Plug 'tclem/vim-arduino' " arduino support - compile wihtout needing to open the arduino IDE
 
 call plug#end()
 
 " }}}
-
+"
+"
 " Section General {{{
 
 " load plugins from vundle
@@ -178,7 +184,14 @@ augroup configgroup
 
     autocmd BufNewFile,BufRead,BufWrite *.md syntax match Comment /\%^---\_.\{-}---$/
 
-    autocmd! BufWritePost * Neomake
+	" autocmd CursorHold,CursorHoldI * call NERDTreeFocus() | call g:NERDTree.ForCurrentTab().getRoot().refresh() | call g:NERDTree.ForCurrentTab().render() | wincmd w
+
+    " autocmd! BufWritePost * Neomake
+augroup END
+
+augroup myvimrchooks
+    au!
+    autocmd bufwritepost .vimrc source ~/.vimrc
 augroup END
 
 " }}}
@@ -224,8 +237,12 @@ set tm=500
 
 " switch syntax highlighting on
 syntax on
-
-set encoding=utf8
+if !exists('g:encoding_set') || !has('nvim')
+    set encoding=utf-8
+    let g:encoding_set = 1
+endif
+scriptencoding utf-8
+setglobal fileencoding=utf-8
 
 let base16colorspace=256  " Access colors present in 256 colorspace"
 set t_Co=256 " Explicitly tell vim that the terminal supports 256 colors"
@@ -248,6 +265,16 @@ set smartindent
 " }}}
 
 " Section Mappings {{{
+
+" Easier split navigations
+nnoremap <C-J> <C-W><C-J>
+nnoremap <C-K> <C-W><C-K>
+nnoremap <C-L> <C-W><C-L>
+nnoremap <C-H> <C-W><C-H>
+
+" More natural split opening
+set splitbelow
+set splitright
 
 " remap esc
 inoremap jj <esc>
@@ -297,7 +324,7 @@ vmap <leader>] >gv
 nmap <leader>[ <<
 nmap <leader>] >>
 
-" switch between current and last buffer
+" switch between current and ast buffer
 nmap <leader>. <c-^>
 
 " enable . command in visual mode
@@ -480,11 +507,36 @@ let g:NERDTreeQuitOnOpen=0
 " show hidden files in NERDTree
 let NERDTreeShowHidden=1
 " remove some files by extension
-let NERDTreeIgnore = ['\.js.map$']
+let NERDTreeIgnore = ['\.js.map$','\.DS_Store']
 " Toggle NERDTree
 nmap <silent> <leader>k :NERDTreeToggle<cr>
 " expand to the path of the file in the current buffer
 nmap <silent> <leader>y :NERDTreeFind<cr>
+" enable line numbers
+let NERDTreeShowLineNumbers=1
+" make sure relative line numbers are used
+autocmd FileType nerdtree setlocal relativenumber
+" refresh NERDtree and jump back to previous window
+" nmap <leader>nr :NERDTree<cr> \| R \| <c-w><c-p>
+
+
+" adjust the space between icon and filename
+let g:WebDevIconsNerdTreeAfterGlyphPadding = ''
+" whether or not to show the nerdtree brackets around flags 
+let g:webdevicons_conceal_nerdtree_brackets = 1
+" Force extra padding in NERDTree so that the filetype icons line up vertically 
+let g:WebDevIconsNerdTreeGitPluginForceVAlign = 0
+" enable folder/directory glyph flag (disabled by default with 0)
+let g:WebDevIconsUnicodeDecorateFolderNodes = 1
+" enable open and close folder/directory glyph flags
+let g:DevIconsEnableFoldersOpenClose = 0
+
+
+" Toggle the cursor line for different modes
+" let $NVIM_TUI_ENABLE_CURSOR_SHRRE=1
+autocmd InsertEnter * set cul
+autocmd InsertLeave * set nocul
+
 
 " go through tabs
 map <silent> öä :tabn<cr>
@@ -505,6 +557,7 @@ nmap <silent> <leader>r :CtrlPBuffer<cr>
 let g:ctrlp_map='<leader>p'
 let g:ctrlp_dotfiles=1
 let g:ctrlp_working_path_mode = 'ra'
+let g:ctrlp_max_files=0
 
 " Fugitive Shortcuts
 nmap <silent> <leader>gs :Gstatus<cr>
@@ -579,8 +632,15 @@ let g:ctrlp_working_path_mode = 2
 let g:airline_powerline_fonts=1
 let g:airline_left_sep=''
 let g:airline_right_sep=''
-" let g:airline_theme='bubblegum'
-let g:airline_theme='molokai'
+let g:airline_theme='badwolf'
+" let g:airline_theme='wombat'
+" let g:airline_theme='molokai'
+
+" Enable the list of buffers
+" let g:airline#extensions#tabline#enabled = 1
+
+" Show just the filename
+" let g:airline#extensions#tabline#fnamemod = ':t'
 
 " don't hide quotes in json files
 let g:vim_json_syntax_conceal = 0
@@ -610,7 +670,14 @@ call ApplyLocalSettings(expand('.'))
 " }}}
 
 
-" A: don't give the "ATTENTION" message when an existing swap file set 
+" A: don't give the "ATTENTION" message when an existing swap file set
 set shortmess+=A
 
 " vim:foldmethod=marker:foldlevel=0
+
+
+" unset search highlight on pres esc
+nnoremap <esc> :noh<return><esc>
+
+set guifont=Droid\ Sans\ Mono\ for\ Powerline\ Plus\ Nerd\ File\ Types:h11
+
