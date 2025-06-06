@@ -19,6 +19,10 @@ return {
   },
 
   -- == Examples of Overriding Plugins ==
+  {
+    "kevinhwang91/nvim-ufo",
+    enabled = false,
+  },
 
   {
     "AstroNvim/astrolsp",
