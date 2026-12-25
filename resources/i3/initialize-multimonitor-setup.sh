@@ -1,13 +1,19 @@
 #!/usr/bin/env bash
 
-# ugly workaround, but it works
-# sleep 0.01 && xrandr --output DP-1-3 --mode 2560x1440
-# sleep 0.02 && xrandr --output DP-1-3 --off
-# sleep 0.03 && xrandr --output DP-1-3 --mode 3840x2160 --pos 1920x0
-# sleep 0.04 && xrandr --output LVDS-1 --auto --pos 0x1200 --primary
-sleep 0.01 && xrandr --output DP-1 --mode 1920x1200 --rotate left
-sleep 0.01 && xrandr --output HDMI-2 --mode 1920x1080 --pos 1200x704 --primary
+# DP-1 rotated left next to HDMI-2 (primary) when exactly that desk setup is connected,
+# otherwise every connected output is switched on with its preferred mode.
 
-sleep 0.05 && nitrogen --restore
+connected=$(xrandr --query | awk '$2 == "connected" {print $1}')
+
+if grep -qx 'DP-1' <<<"$connected" && grep -qx 'HDMI-2' <<<"$connected"; then
+    # ugly workaround, but it works
+    sleep 0.01 && xrandr --output DP-1 --mode 1920x1200 --rotate left
+    sleep 0.01 && xrandr --output HDMI-2 --mode 1920x1080 --pos 1200x704 --primary
+else
+    xrandr --auto
+fi
+
+command -v nitrogen >/dev/null && sleep 0.05 && nitrogen --restore
 
 echo "Monitors initialized"
+exit 0

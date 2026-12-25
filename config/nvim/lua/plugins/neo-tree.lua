@@ -97,6 +97,26 @@ return {
       ["<Leader>gk"] = "prev_changed_file",
     })
 
+    -- AstroNvim's find commands use Snacks pickers; same four on fzf-lua
+    local function directory_of(state)
+      local node = state.tree:get_node()
+      return node.type == "file" and node:get_parent_id() or node:get_id()
+    end
+    local all_files = {
+      fd_opts = "--color=never --type f --hidden --follow --no-ignore",
+      rg_opts = "--color=never --files --hidden --follow --no-ignore",
+    }
+    opts.commands = vim.tbl_extend("force", opts.commands or {}, {
+      find_files_in_dir = function(state) require("fzf-lua").files { cwd = directory_of(state) } end,
+      find_all_files_in_dir = function(state)
+        require("fzf-lua").files(vim.tbl_extend("force", all_files, { cwd = directory_of(state) }))
+      end,
+      find_words_in_dir = function(state) require("fzf-lua").live_grep { cwd = directory_of(state) } end,
+      find_all_words_in_dir = function(state)
+        require("fzf-lua").live_grep { cwd = directory_of(state), rg_opts = "--hidden --no-ignore --column --line-number --no-heading --color=always --smart-case --max-columns=4096 -e" }
+      end,
+    })
+
     table.insert(opts.event_handlers, {
       event = "file_opened",
       handler = function(file_path)

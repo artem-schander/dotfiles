@@ -1,4 +1,4 @@
-####################g
+####################
 # functions
 ####################
 
@@ -55,15 +55,6 @@ function dns-restart() {
 
 pretty() {
     pygmentize -f terminal256 $* | less -R
-}
-
-# Start an HTTP server from a directory, optionally specifying the port
-function server() {
-    local port="${1:-8000}"
-    open "http://localhost:${port}/"
-    # Set the default Content-Type to `text/plain` instead of `application/octet-stream`
-    # And serve everything as UTF-8 (although not technically correct, this doesn’t break anything for binary files)
-    python -c $'import SimpleHTTPServer;\nmap = SimpleHTTPServer.SimpleHTTPRequestHandler.extensions_map;\nmap[""] = "text/plain";\nfor key, value in map.items():\n\tmap[key] = value + ";charset=UTF-8";\nSimpleHTTPServer.test();' "$port"
 }
 
 # take this repo and copy it to somewhere else minus the .git stuff.
@@ -135,10 +126,6 @@ function hl() {
     fi
 
     echo $src | highlight -O rtf --syntax $1 --font Inconsoloata --style $style --line-number --font-size 24 | pbcopy
-}
-
-function homestead() {
-    ( cd ~/Homestead && vagrant $* )
 }
 
 # source ~/.zshrc by running .

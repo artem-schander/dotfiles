@@ -120,10 +120,4 @@ return {
       require("neotest").setup(opts)
     end,
   },
-  {
-    "catppuccin",
-    optional = true,
-    ---@type CatppuccinOptions
-    opts = { integrations = { neotest = true } },
-  }
 }

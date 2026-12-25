@@ -82,7 +82,12 @@ def main():
         "Jede Aussage ueber Uhrzeiten, Reihenfolgen und verpasste Termine NUR auf Basis",
         "der Ortszeit treffen, niemals auf Basis der UTC-Rohwerte.",
     ]
-    print("\n".join(zeilen), file=sys.stderr)
+    print(json.dumps({
+        "hookSpecificOutput": {
+            "hookEventName": "PostToolUse",
+            "additionalContext": "\n".join(zeilen),
+        }
+    }, ensure_ascii=False))
     return 0
 
 

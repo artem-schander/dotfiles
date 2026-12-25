@@ -5,7 +5,7 @@ echo "==============================${NORMAL}"
 
 # Function to check if package is installed
 package_installed() {
-    dpkg -l | grep -q "^ii  $1 "
+    dpkg -s "$1" >/dev/null 2>&1
 }
 
 # Update package lists
@@ -15,21 +15,23 @@ sudo apt update
 # Add necessary repositories
 echo "Adding repositories..."
 
+sudo install -m 0755 -d /etc/apt/keyrings
+
 # Yarn repository
 if [ ! -f /etc/apt/sources.list.d/yarn.list ]; then
-    curl -sS https://dl.yarnpkg.com/debian/pubkey.gpg | sudo apt-key add -
-    echo "deb https://dl.yarnpkg.com/debian/ stable main" | sudo tee /etc/apt/sources.list.d/yarn.list
+    curl -fsSL https://dl.yarnpkg.com/debian/pubkey.gpg | sudo gpg --dearmor --yes -o /etc/apt/keyrings/yarn.gpg
+    echo "deb [signed-by=/etc/apt/keyrings/yarn.gpg] https://dl.yarnpkg.com/debian/ stable main" | sudo tee /etc/apt/sources.list.d/yarn.list
 fi
 
 # Docker repository
-if ! package_installed docker-ce; then
-    curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
-    sudo add-apt-repository -y "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
+if [ ! -f /etc/apt/sources.list.d/docker.list ]; then
+    curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list
 fi
 
-# Additional PPAs
-sudo add-apt-repository -y ppa:neovim-ppa/stable 2>/dev/null || true
-sudo add-apt-repository -y ppa:lazygit-team/release 2>/dev/null || true
+# neovim comes from the regular apt package below (may be older than upstream);
+# lazygit has no apt package here, so it is skipped on Ubuntu.
+echo "Skipping lazygit on Ubuntu (install it from its GitHub release if needed)."
 
 # Update after adding repositories
 sudo apt update

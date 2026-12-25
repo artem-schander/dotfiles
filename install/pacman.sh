@@ -96,11 +96,12 @@ done
 # Install yay (AUR helper) if not present
 if ! command -v yay >/dev/null 2>&1; then
     echo "Installing yay (AUR helper)..."
-    cd /tmp
+    pushd /tmp >/dev/null
+    rm -rf /tmp/yay
     git clone https://aur.archlinux.org/yay.git
     cd yay
     makepkg -si --noconfirm
-    cd /home/runner/work/dotfiles/dotfiles
+    popd >/dev/null
 fi
 
 # AUR packages
@@ -189,7 +190,12 @@ fi
 
 # Install Python packages
 echo "Installing Python packages..."
-python -m pip install --user --upgrade pip pillow glances psutil
+# PEP 668: system Python is externally managed, so use pipx (glances pulls in psutil)
+if command -v pipx >/dev/null 2>&1; then
+    pipx install glances || true
+else
+    echo "pipx not found, skipping Python packages (pacman -S python-pipx, then: pipx install glances)"
+fi
 
 # Install Node.js packages globally
 if command -v npm >/dev/null 2>&1; then

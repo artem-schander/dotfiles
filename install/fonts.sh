@@ -32,11 +32,12 @@ install_font() {
     local font_name="$1"
     local download_url="$2"
     local temp_dir="/tmp/font_install_$$"
+    local origin_dir="$PWD"
 
     echo "Installing $font_name..."
 
     mkdir -p "$temp_dir"
-    cd "$temp_dir"
+    cd "$temp_dir" || return 1
 
     if command_exists curl; then
         curl -L -o "$font_name.zip" "$download_url"
@@ -44,12 +45,15 @@ install_font() {
         wget -O "$font_name.zip" "$download_url"
     else
         echo "Error: Neither curl nor wget found. Cannot download fonts."
+        cd "$origin_dir"
+        rm -rf "$temp_dir"
         return 1
     fi
 
     if [ -f "$font_name.zip" ]; then
         unzip -o "$font_name.zip" -d "$FONT_DIR/" 2>/dev/null || {
             echo "Warning: Failed to extract $font_name.zip"
+            cd "$origin_dir"
             rm -rf "$temp_dir"
             return 1
         }
@@ -58,7 +62,7 @@ install_font() {
         echo "Warning: Failed to download $font_name"
     fi
 
-    cd - > /dev/null
+    cd "$origin_dir"
     rm -rf "$temp_dir"
 }
 
@@ -98,7 +102,7 @@ install_monaspace() {
 
         echo "Monaspace not available in Homebrew, trying alternative methods..."
 
-    elif [ "$OS" == "Linux" ]; then
+    elif [ "$OS" != "Darwin" ]; then
         # Check for package managers on Linux
         if command_exists pacman; then
             echo "Checking pacman for Monaspace fonts..."
@@ -127,9 +131,10 @@ install_monaspace() {
     echo "Fetching latest Monaspace release from GitHub API..."
     local api_url="https://api.github.com/repos/githubnext/monaspace/releases/latest"
     local temp_dir="/tmp/font_install_$$"
+    local origin_dir="$PWD"
 
     mkdir -p "$temp_dir"
-    cd "$temp_dir"
+    cd "$temp_dir" || return 1
 
     if command_exists curl; then
         local release_info=$(curl -s "$api_url" 2>/dev/null)
@@ -149,11 +154,11 @@ install_monaspace() {
                         unzip -o "$font_name.zip" -d monaspace_temp/ >/dev/null 2>&1
 
                         # Find and copy font files
-                        local font_count=$(find monaspace_temp/ -type f \( -name "*.ttf" -o -name "*.otf" \) -exec cp {} "$FONT_DIR/" \; 2>/dev/null | wc -l)
+                        local font_count=$(find monaspace_temp/ -type f \( -name "*.ttf" -o -name "*.otf" \) -exec cp {} "$FONT_DIR/" \; -print 2>/dev/null | wc -l | tr -d " ")
 
                         if [ "$font_count" -gt 0 ]; then
                             echo "✓ $font_name installed successfully from GitHub release ($font_count fonts)"
-                            cd - > /dev/null
+                            cd "$origin_dir"
                             rm -rf "$temp_dir"
                             return 0
                         fi
@@ -177,14 +182,14 @@ install_monaspace() {
 
             if [ -n "$font_files" ]; then
                 local font_count=0
-                echo "$font_files" | while read -r font_file; do
+                while IFS= read -r font_file; do
                     if cp "$font_file" "$FONT_DIR/" 2>/dev/null; then
                         font_count=$((font_count + 1))
                     fi
-                done
+                done <<< "$font_files"
 
-                echo "✓ $font_name installed successfully from repository"
-                cd - > /dev/null
+                echo "✓ $font_name installed successfully from repository ($font_count fonts)"
+                cd "$origin_dir"
                 rm -rf "$temp_dir"
                 return 0
             fi
@@ -193,7 +198,7 @@ install_monaspace() {
         fi
     fi
 
-    cd - > /dev/null
+    cd "$origin_dir"
     rm -rf "$temp_dir"
 
     echo ""
@@ -207,8 +212,8 @@ install_monaspace() {
     echo ""
     echo "3. For package managers:"
     if [ "$OS" == "Darwin" ]; then
-        echo "   • Try: brew tap homebrew/cask-fonts && brew install --cask font-monaspace"
-    elif [ "$OS" == "Linux" ]; then
+        echo "   • Try: brew install --cask font-monaspace"
+    elif [ "$OS" != "Darwin" ]; then
         echo "   • Arch Linux: Try AUR package 'ttf-monaspace'"
         echo "   • Ubuntu/Debian: Check for PPA or snap package"
     fi

@@ -62,9 +62,8 @@ dev_formulas=(
     universal-ctags
     git-flow-avh
     lazygit
-    hub
+    gh
     diff-so-fancy
-    sublime-merge
     
     # Language tools
     php
@@ -120,6 +119,7 @@ cask_formulas=(
     font-jetbrains-mono
     font-fira-code
     docker
+    sublime-merge
 )
 
 # Try to install Monaspace font (may not be available yet in official repos)
@@ -141,8 +141,12 @@ done
 
 # Install Python packages
 echo -e "\n${GREEN}Installing Python packages${NORMAL}"
-python3 -m pip install --upgrade pip
-python3 -m pip install --user glances psutil pillow
+# PEP 668: system Python is externally managed, so use pipx (glances pulls in psutil)
+if command -v pipx >/dev/null 2>&1; then
+    pipx install glances || true
+else
+    echo "pipx not found, skipping Python packages (brew install pipx, then: pipx install glances)"
+fi
 
 # Run fzf install script
 echo -e "\n${GREEN}Setting up fzf${NORMAL}"

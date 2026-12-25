@@ -36,7 +36,7 @@ floating_modifier $mod
 
 # start a terminal
 # bindsym $mod+Return exec i3-sensible-terminal
-set $myTerm kitty -o allow_remote_control=yes --listen-on unix:/tmp/mykitty
+set $myTerm kitty
 bindsym $mod+Return exec $myTerm
 
 # kill focused window
@@ -56,7 +56,7 @@ bindsym $mod+space exec --no-startup-id rofi -show drun -display-drun "->"
 bindsym $mod+Ctrl+space exec --no-startup-id rofi -show run -display-run "$"
 
 # launch categorized menu
-bindsym $mod+m exec --no-startup-id morc_menu
+bindsym $mod+m exec --no-startup-id sh -c 'command -v morc_menu >/dev/null && exec morc_menu'
 
 ################################################################################################
 ## sound-section - DO NOT EDIT if you wish to automatically upgrade Alsa -> Pulseaudio later! ##
@@ -88,9 +88,9 @@ bindsym $mod+Ctrl+b exec $myTerm -e 'bmenu'
 bindsym $mod+t exec --no-startup-id pkill picom
 bindsym $mod+Ctrl+t exec --no-startup-id picom -b
 bindsym $mod+Shift+d --release exec "systemctl --user restart dunst; exec notify-send 'restart dunst'"
-bindsym Print exec --no-startup-id i3-scrot
-bindsym $mod+Print --release exec --no-startup-id i3-scrot -w
-bindsym $mod+Shift+Print --release exec --no-startup-id i3-scrot -s
+bindsym Print exec --no-startup-id sh -c 'command -v i3-scrot >/dev/null && exec i3-scrot'
+bindsym $mod+Print --release exec --no-startup-id sh -c 'command -v i3-scrot >/dev/null && exec i3-scrot -w'
+bindsym $mod+Shift+Print --release exec --no-startup-id sh -c 'command -v i3-scrot >/dev/null && exec i3-scrot -s'
 # bindsym $mod+Shift+h exec xdg-open /usr/share/doc/manjaro/i3_help.pdf
 bindsym $mod+Ctrl+x --release exec --no-startup-id xkill
 
@@ -128,7 +128,7 @@ bindsym $mod+F7 exec $myTerm -e 'htop'
 bindsym $mod+F8 exec pcmanfm
 
 # Apps Launched with <SUPER> + <SHIFT> + <F1-F12>
-bindsym $mod+Shift+F8 exec gksu pcmanfm
+bindsym $mod+Shift+F8 exec sh -c 'command -v gksu >/dev/null && exec gksu pcmanfm'
 
 # # Apps Launched with <SUPER> + <CTRL> + <KEYPAD 1-9>
 # bindsym $mod+Ctrl+KP_End exec $myTerm -e 'htop'
@@ -139,7 +139,7 @@ bindsym $mod+Shift+F8 exec gksu pcmanfm
 # bindsym $mod+Ctrl+KP_Right exec $myTerm -e 'pianobar'
 # bindsym $mod+Ctrl+KP_Home exec $myTerm -e 'cmatrix -C cyan'
 # bindsym $mod+Ctrl+KP_Up exec $myTerm -e 'joplin'
-# bindsym $mod+Ctrl+KP_Up exec gksu pcmanfm
+# bindsym $mod+Ctrl+KP_Up exec sh -c 'command -v gksu >/dev/null && exec gksu pcmanfm'
 bindsym $mod+Ctrl+KP_Up exec $myTerm -e 'ranger'
 # bindsym $mod+Ctrl+KP_Page_Up exec $myTerm -e 'wopr report.xml'
 
@@ -284,9 +284,6 @@ bindsym $mod+Shift+7 move container to workspace $ws7; workspace $ws7
 bindsym $mod+Shift+8 move container to workspace $ws8; workspace $ws8
 bindsym $mod+Shift+9 move container to workspace $ws9; workspace $ws9
 
-# save and restore lyouts
-# bindsym $mod+s exec $HOME/.dotfiles/config/i3/save-layouts.sh
-
 # Open applications on specific workspaces
 # assign [class="kitty"] $ws1
 assign [class="google-chrome"] $ws2
@@ -359,13 +356,13 @@ bindsym $mod+Escape mode "$mode_system"
 set $mode_system (l)ock, (e)xit, switch_(u)ser, (s)uspend, (h)ibernate, (r)eboot, (Shift+s)hutdown
 mode "$mode_system" {
         # bindsym l exec --no-startup-id i3exit lock, mode "default"
-        bindsym l exec --no-startup-id i3exit lock && sleep 600 && xset dpms force off, mode "default"
-        bindsym s exec --no-startup-id i3exit suspend, mode "default"
-        bindsym u exec --no-startup-id i3exit switch_user, mode "default"
-        bindsym e exec --no-startup-id i3exit logout, mode "default"
-        bindsym h exec --no-startup-id i3exit hibernate, mode "default"
-        bindsym r exec --no-startup-id i3exit reboot, mode "default"
-        bindsym Shift+s exec --no-startup-id i3exit shutdown, mode "default"
+        bindsym l exec --no-startup-id sh -c 'command -v i3exit >/dev/null && i3exit lock && sleep 600 && xset dpms force off', mode "default"
+        bindsym s exec --no-startup-id sh -c 'command -v i3exit >/dev/null && i3exit suspend', mode "default"
+        bindsym u exec --no-startup-id sh -c 'command -v i3exit >/dev/null && i3exit switch_user', mode "default"
+        bindsym e exec --no-startup-id sh -c 'command -v i3exit >/dev/null && i3exit logout', mode "default"
+        bindsym h exec --no-startup-id sh -c 'command -v i3exit >/dev/null && i3exit hibernate', mode "default"
+        bindsym r exec --no-startup-id sh -c 'command -v i3exit >/dev/null && i3exit reboot', mode "default"
+        bindsym Shift+s exec --no-startup-id sh -c 'command -v i3exit >/dev/null && i3exit shutdown', mode "default"
 
         # exit system mode: "Enter" or "Escape"
         bindsym Return mode "default"
@@ -405,9 +402,9 @@ mode "resize" {
 ################################################################################################
 
 # enable natural-scrolling and tap-to-click
-exec_always --no-startup-id $HOME/.dotfiles/resources/i3/inverse-scroll-touchpad.sh
-exec_always --no-startup-id $HOME/.dotfiles/resources/i3/inverse-scroll-trackpoint.sh
-exec_always --no-startup-id $HOME/.dotfiles/resources/i3/inverse-scroll-mouse.sh
+exec_always --no-startup-id $HOME/.dotfiles/resources/i3/inverse-scroll.sh touchpad
+exec_always --no-startup-id $HOME/.dotfiles/resources/i3/inverse-scroll.sh trackpoint
+exec_always --no-startup-id $HOME/.dotfiles/resources/i3/inverse-scroll.sh mouse
 exec_always --no-startup-id $HOME/.dotfiles/resources/i3/tap-to-click.sh
 
 exec --no-startup-id numlockx off
@@ -432,16 +429,16 @@ exec --no-startup-id /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
 exec_always --no-startup-id sh -c "pgrep -x picom > /dev/null || picom -b --config $HOME/.config/compton/compton.conf"
 exec --no-startup-id nm-applet
 exec --no-startup-id xfce4-power-manager
-exec --no-startup-id pamac-tray
+exec --no-startup-id sh -c 'command -v pamac-tray >/dev/null && exec pamac-tray'
 exec --no-startup-id clipit
 exec --no-startup-id blueman-applet
 # exec_always --no-startup-id sbxkb
 # exec --no-startup-id start_conky_maia
 # exec --no-startup-id xautolock -time 10 -locker blurlock
-exec --no-startup-id xautolock -time 15 -corners 0-0- -cornersize 1000 -locker blurlock
+exec --no-startup-id sh -c 'command -v blurlock >/dev/null && exec xautolock -time 15 -corners 0-0- -cornersize 1000 -locker blurlock'
 exec --no-startup-id redshift -P -t 5000:4000
-exec_always --no-startup-id ff-theme-util
-exec_always --no-startup-id fix_xcursor
+exec_always --no-startup-id sh -c 'command -v ff-theme-util >/dev/null && exec ff-theme-util'
+exec_always --no-startup-id sh -c 'command -v fix_xcursor >/dev/null && exec fix_xcursor'
 exec_always --no-startup-id "systemctl --user restart dunst"
 
 # KEYBOARD
@@ -474,8 +471,6 @@ mode "$switch_keyboard_layout" {
     bindsym Escape mode "default"
 }
 
-# DISPLAY
-exec_always --no-startup-id export DISPLAY=:0
 exec_always --no-startup-id $HOME/.dotfiles/resources/i3/initialize-multimonitor-setup.sh
 
 # exec_always --no-startup-id killall conky && sleep 0.1 && $HOME/.dotfiles/resources/i3/launch-conky-one-dark.sh
@@ -483,7 +478,7 @@ exec_always --no-startup-id $HOME/.dotfiles/resources/i3/launch-conky-one-dark.s
 # exec --no-startup-id feh --randomize --bg-fill $HOME/.dotfiles/resources/wallpapers/*
 exec_always --no-startup-id nitrogen --restore
 
-exec --no-startup-id /usr/lib/gnome-settings-daemon/gnome-settings-daemon
+exec --no-startup-id sh -c '[ -x /usr/lib/gnome-settings-daemon/gnome-settings-daemon ] && exec /usr/lib/gnome-settings-daemon/gnome-settings-daemon'
 
 # polybar
 exec_always --no-startup-id $HOME/.dotfiles/resources/i3/launch-polybar.sh

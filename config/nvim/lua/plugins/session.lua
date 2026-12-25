@@ -1,5 +1,3 @@
--- if true then return {} end -- WARN: REMOVE THIS LINE TO ACTIVATE THIS FILE
-
 local utils = require("user.utils")
 
 ---@type LazySpec
@@ -51,51 +49,21 @@ return {
               end
             end),
           },
-          -- auto restore previous previous directory session, remove if necessary
-          -- {
-          --   event = "VimEnter",
-          --   desc = "Restore previous directory session if neovim opened with no arguments",
-          --   nested = true, -- trigger other autocommands as buffers open
-          --   callback = function()
-          --     -- Only load the session if nvim was started with no args
-          --     if vim.fn.argc(-1) == 0 then
-          --       -- try to load a directory session using the current working directory
-          --       require("resession").load(
-          --         utils.get_session_name(),
-          --         { dir = "dirsession", silence_errors = true }
-          --       )
-          --     end
-          --   end,
-          -- },
+          -- restore the session of this directory and git branch when neovim was started without file arguments
+          {
+            event = "VimEnter",
+            desc = "Restore the directory session of the current git branch",
+            nested = true, -- trigger other autocommands as buffers open
+            callback = function()
+              if vim.fn.argc() ~= 0 then return end
+              require("resession").load(
+                utils.get_session_name(),
+                { dir = "dirsession", silence_errors = true }
+              )
+            end,
+          },
         },
       },
     },
   },
-  {
-    -- "AstroNvim/astrodashboard",
-    -- opts = function(_, opts)
-    --   local resession = require("resession")
-    --   local cwd = vim.fn.getcwd()
-    --   local session_exists = resession.session_file(cwd, { dir = "dirsession" }) and vim.fn.filereadable(resession.session_file(cwd, { dir = "dirsession" })) == 1
-    --
-    --   -- Remove the default "Last Session" button
-    --   opts.buttons = vim.tbl_filter(function(btn)
-    --     return btn.id ~= "last_session"
-    --   end, opts.buttons or {})
-    --
-    --   -- Add "Project Session" button if session exists
-    --   if session_exists then
-    --     table.insert(opts.buttons, 1, {
-    --       id = "project_session",
-    --       icon = " ",
-    --       desc = "Load Project Session",
-    --       action = function()
-    --         resession.load(cwd, { dir = "dirsession" })
-    --       end,
-    --     })
-    --   end
-    --
-    --   return opts
-    -- end,
-  }
 }

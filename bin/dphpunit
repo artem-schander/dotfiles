@@ -1,5 +1,9 @@
 #!/bin/bash
-# Customize the following:
+# Run PHPUnit inside a docker container (for IDE test runners).
+# Environment:
+#   CONTAINER           name filter of the docker container to run in
+#   REMOTE_PHPUNIT_BIN  phpunit path inside the container (detected, vendor/bin/phpunit or bin/phpunit, when unset)
+#   XDEBUG_IDEKEY       Xdebug idekey, defaults to PHPSTORM
 containerName=$CONTAINER
 phpunitPath=$REMOTE_PHPUNIT_BIN
 
@@ -66,16 +70,17 @@ dockerPath=$(docker inspect --format {{.Config.WorkingDir}} $container)
 # echo "Docker:   "$dockerPath
 # echo "Local:    "$projectPath
 # echo "Result:   "$outputPath
-# echo docker exec -it "$container" "$execPath" -c "$(printf '%q ' SYMFONY_DEPRECATIONS_HELPER=weak "$phpunitPath" -d memory_limit=-1 -d xdebug.idekey=deliver-be "${args[@]}" --log-junit="${localPhpUnitResultPath}")"
-# echo "docker exec -it $container $execPath -c \"SYMFONY_DEPRECATIONS_HELPER=weak $phpunitPath -d memory_limit=-1 -d xdebug.idekey=deliver-be ${args[@]} --log-junit=${localPhpUnitResultPath}\""
+# echo docker exec -it "$container" "$execPath" -c "$(printf '%q ' SYMFONY_DEPRECATIONS_HELPER=weak "$phpunitPath" -d memory_limit=-1 -d xdebug.idekey=${XDEBUG_IDEKEY:-PHPSTORM} "${args[@]}" --log-junit="${localPhpUnitResultPath}")"
+# echo "docker exec -it $container $execPath -c \"SYMFONY_DEPRECATIONS_HELPER=weak $phpunitPath -d memory_limit=-1 -d xdebug.idekey=${XDEBUG_IDEKEY:-PHPSTORM} ${args[@]} --log-junit=${localPhpUnitResultPath}\""
 
 # Run the tests
-docker exec -it "$container" "$execPath" -c "$(printf '%q ' SYMFONY_DEPRECATIONS_HELPER=weak "$phpunitPath" -d memory_limit=-1 -d xdebug.idekey=deliver-be "${args[@]}" --log-junit="${localPhpUnitResultPath}")"
-# docker exec -it $container $execPath -c "SYMFONY_DEPRECATIONS_HELPER=weak $phpunitPath -d memory_limit=-1 -d xdebug.idekey=deliver-be ${args[@]} --log-junit=${localPhpUnitResultPath}"
+docker exec -it "$container" "$execPath" -c "$(printf '%q ' SYMFONY_DEPRECATIONS_HELPER=weak "$phpunitPath" -d memory_limit=-1 -d xdebug.idekey=${XDEBUG_IDEKEY:-PHPSTORM} "${args[@]}" --log-junit="${localPhpUnitResultPath}")"
+# docker exec -it $container $execPath -c "SYMFONY_DEPRECATIONS_HELPER=weak $phpunitPath -d memory_limit=-1 -d xdebug.idekey=${XDEBUG_IDEKEY:-PHPSTORM} ${args[@]} --log-junit=${localPhpUnitResultPath}"
 # docker exec -it $container $phpunitPath -d memory_limit=-1 ${args[@]}
 
-# copy results
-docker cp -a "$container:$localPhpUnitResultPath" "$outputPath"|- &> /dev/null
+# copy results (only when --log-junit was given)
+[[ -z "$outputPath" ]] && exit 0
+docker cp -a "$container:$localPhpUnitResultPath" "$outputPath" &> /dev/null
 
 # replace docker path to locals
 # sed -i "s#$dockerPath#$projectPath#g" $outputPath

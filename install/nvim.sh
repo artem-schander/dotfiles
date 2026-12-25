@@ -37,13 +37,10 @@ fi
 
 # Create backup of existing nvim config if it exists and is not our config
 if [ -d ~/.config/nvim ] && [ ! -L ~/.config/nvim ]; then
-    if [ ! -d ~/.config/nvim.bak ]; then
-        echo "Backing up existing nvim config to ~/.config/nvim.bak"
-        mv ~/.config/nvim ~/.config/nvim.bak
-    else
-        echo "Backup already exists, removing current nvim config..."
-        rm -rf ~/.config/nvim
-    fi
+    backup=~/.config/nvim.bak
+    [ -e "$backup" ] && backup="$backup.$(date +%Y%m%d%H%M%S)"
+    echo "Backing up existing nvim config to $backup"
+    mv ~/.config/nvim "$backup"
 fi
 
 # Create symlink to our AstroNvim config
@@ -72,7 +69,11 @@ fi
 # Install neovim-remote (nvr) for lazygit file-open integration
 if ! command_exists nvr; then
     echo "Installing neovim-remote (nvr)..."
-    pip3 install neovim-remote
+    if command_exists pipx; then
+        pipx install neovim-remote
+    else
+        echo "pipx not found, skipping neovim-remote (install pipx, then: pipx install neovim-remote)"
+    fi
 else
     echo "neovim-remote already installed, skipping..."
 fi

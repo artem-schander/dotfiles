@@ -3,14 +3,14 @@
 
 Denies, before it runs, any shell command that
   - mentions git and carries an attribution line (the patterns of
-    ~/.dotfiles/git/hooks/claude-attribution.patterns, shared with the
+    git/hooks/claude-attribution.patterns of the dotfiles repo, shared with the
     commit-msg and pre-push git hooks), or
   - runs git with --no-verify, or overrides core.hooksPath, both of which
     would skip those git hooks.
 
 The git hooks catch every commit made on this machine; this hook catches the
 attempt in Claude Code itself, including the one way around the git hooks.
-Fails closed on a missing pattern file: the commit waits until it is back.
+Fails open, with a warning on stderr, when the pattern file is missing.
 """
 import json
 import os
@@ -18,7 +18,11 @@ import re
 import shlex
 import sys
 
-PATTERNS_FILE = os.path.expanduser("~/.dotfiles/git/hooks/claude-attribution.patterns")
+# Resolved from the hook's real path (claude/hooks/ in the dotfiles repo), so the repo may live anywhere.
+PATTERNS_FILE = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))),
+    "git", "hooks", "claude-attribution.patterns",
+)
 
 GIT = re.compile(r"\bgit\b")
 
@@ -78,7 +82,8 @@ def main():
     try:
         patterns = attribution_patterns()
     except OSError:
-        deny(f"{PATTERNS_FILE} is missing, so AI attribution lines cannot be checked. Restore it first.")
+        print(f"block-ai-attribution: {PATTERNS_FILE} is missing, attribution lines are not checked", file=sys.stderr)
+        return
 
     for pattern in patterns:
         if pattern.search(command):

@@ -1,30 +1,33 @@
 #!/usr/bin/env python3
-"""Stop hook: refuse to end a turn whose edits introduced LSP diagnostics.
+"""Stop hook: refuse to end a turn whose edits left language-server errors behind.
 
-`php -l` only parses. It is silent on an undefined variable, a call to a method
-that does not exist, a wrong argument count - the errors that reach production
-as a 500 and that a green test suite happily misses when the branch is
-uncovered. This asks the language server the question the editor asks it.
+Works for every project and every language that has a Claude Code LSP plugin
+enabled (php-lsp, typescript-lsp, lua-lsp, pyright-lsp, ...). The plugin keeps
+the language server running for the whole session and Claude Code records each
+batch of NEW diagnostics in the transcript as an attachment:
 
-Runs ONCE per turn rather than per edit: an indexed intelephense run costs
-~15s, which is fine at the end of a turn and miserable after every Edit.
+    {"type": "attachment", "attachment": {"type": "diagnostics", "files": [
+        {"uri": "/abs/file.php", "diagnostics": [
+            {"message": "...", "severity": "Error",
+             "range": {"start": {"line": 9, ...}}, "source": "intelephense"}]}]}}
 
-Scoped twice over, because a checker that cries wolf is one nobody reads:
+So this hook starts no server and takes milliseconds. It reads this turn's
+part of the transcript and blocks once when an Error was reported
 
-  * only files THIS TURN edited, read out of the transcript - not the whole
-    dirty tree, which on a long-lived branch is a hundred files nobody touched
-    today;
-  * only diagnostics on lines the working-tree diff actually changed, so a
-    file's standing complaints are never a reason to block.
+  * for a file this turn edited,
+  * on a line the working tree changes against HEAD (old complaints in a file
+    are never a reason to block),
+  * outside test folders (type checkers misread test helpers often enough),
+  * and that file was not edited again after the report (an edit after the
+    report is taken as the fix; the server reports only NEW errors, so a fixed
+    error produces no "all clear" record).
 
-Test files are left out. Intelephense types `$user->fresh()` as
-`Model|Collection|null`, so every `actingAs($user->fresh())` reads as a type
-error - and a mistyped test fails loudly on its own, which is the whole point
-of it. `bin/lsp-check --changed` still covers them on demand.
+Known gap: Claude Code delivers diagnostics with the NEXT model call. Errors that
+arrive after the turn's last reply are not seen here; the model gets them with
+the next prompt.
 
-Escapable: `stop_hook_active` means Claude has already seen this once, so the
-gate cannot deadlock. Fail-open by design: no repo, no checker, or any internal
-error exits 0.
+Escapable: `stop_hook_active` means Claude has seen the block once already, so
+the gate cannot deadlock. Fail-open: any internal error exits 0.
 """
 import json
 import os
@@ -32,63 +35,103 @@ import re
 import subprocess
 import sys
 
-TIMEOUT = 170
-# The checker sits beside the repo, not always inside it: here git's toplevel
-# is api/src while the wrappers live in api/bin, the same "../bin" layout the
-# other bin/ scripts use.
-CANDIDATES = ("bin/lsp-check", "api/bin/lsp-check", "../bin/lsp-check")
-EDITED_FILE = re.compile(r'"file_path"\s*:\s*"([^"]+\.php)"')
+EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|spec)/")
+MAX_BYTES = 4_000_000
+MAX_LISTED = 20
 
 
-def repository_root(start):
-    try:
-        out = subprocess.run(
-            ["git", "rev-parse", "--show-toplevel"],
-            cwd=start, capture_output=True, text=True, timeout=10,
-        )
-        return out.stdout.strip() or None
-    except (subprocess.TimeoutExpired, OSError):
-        return None
+def read_tail(path):
+    """The transcript's last MAX_BYTES as parsed records, oldest first."""
+    size = os.path.getsize(path)
+    with open(path, "r", errors="ignore") as handle:
+        if size > MAX_BYTES:
+            handle.seek(size - MAX_BYTES)
+            handle.readline()
+        records = []
+        for line in handle:
+            try:
+                records.append(json.loads(line))
+            except ValueError:
+                continue
+    return records
 
 
-def find_checker(root):
-    """The repo's own checker. A repo without one is simply not gated."""
-    for candidate in CANDIDATES:
-        full = os.path.normpath(os.path.join(root, candidate))
-        if os.path.isfile(full) and os.access(full, os.X_OK):
-            return full
-    return None
+def is_user_prompt(record):
+    """A prompt the person typed, not a tool result Claude Code sends back."""
+    if record.get("type") != "user" or record.get("isMeta"):
+        return False
+    content = (record.get("message") or {}).get("content")
+    if isinstance(content, str):
+        return True
+    if isinstance(content, list):
+        return not any(isinstance(part, dict) and part.get("type") == "tool_result" for part in content)
+    return False
 
 
-def edited_php_files(transcript_path, root):
-    """The .php files this turn wrote, straight out of the transcript."""
-    if not transcript_path or not os.path.isfile(transcript_path):
-        return []
+def this_turn(records):
+    for index in range(len(records) - 1, -1, -1):
+        if is_user_prompt(records[index]):
+            return records[index + 1:]
+    return records
 
-    try:
-        size = os.path.getsize(transcript_path)
-        with open(transcript_path, "r", errors="ignore") as handle:
-            # A turn's own edits are at the end; reading the whole transcript of
-            # a long session would re-report files settled hours ago.
-            if size > 2_000_000:
-                handle.seek(size - 2_000_000)
-            text = handle.read()
-    except OSError:
-        return []
 
-    files = []
-    for path in dict.fromkeys(EDITED_FILE.findall(text)):
-        if TEST_PATH.search(path) or "/vendor/" in path:
+def last_edit_positions(turn):
+    """file path -> index of its last edit in this turn."""
+    positions = {}
+    for index, record in enumerate(turn):
+        if record.get("type") != "assistant":
             continue
-        # Tool results (a GitLab file read, for example) also carry
-        # `file_path` keys with repository-relative paths; commonpath refuses
-        # to mix those with the absolute root, so resolve against it first.
-        path = os.path.abspath(os.path.join(root, path))
-        if os.path.isfile(path) and os.path.commonpath([root, path]) == root:
-            files.append(path)
+        for part in (record.get("message") or {}).get("content") or []:
+            if isinstance(part, dict) and part.get("type") == "tool_use" and part.get("name") in EDIT_TOOLS:
+                path = (part.get("input") or {}).get("file_path") or (part.get("input") or {}).get("notebook_path")
+                if path:
+                    positions[os.path.realpath(path)] = index
+    return positions
 
-    return files
+
+def reported_errors(turn):
+    """(position, file path, line, message, source) for every Error reported this turn."""
+    errors = []
+    for index, record in enumerate(turn):
+        attachment = record.get("attachment")
+        if record.get("type") != "attachment" or not isinstance(attachment, dict):
+            continue
+        if attachment.get("type") != "diagnostics":
+            continue
+        for entry in attachment.get("files") or []:
+            uri = entry.get("uri") or ""
+            path = os.path.realpath(uri[7:] if uri.startswith("file://") else uri)
+            for diagnostic in entry.get("diagnostics") or []:
+                if diagnostic.get("severity") != "Error":
+                    continue
+                line = ((diagnostic.get("range") or {}).get("start") or {}).get("line")
+                if isinstance(line, int):
+                    errors.append((index, path, line + 1, diagnostic.get("message", ""), diagnostic.get("source", "")))
+    return errors
+
+
+def changed_lines(path):
+    """1-based line numbers the working tree changes against HEAD; None = whole file is new."""
+    directory = os.path.dirname(path)
+    try:
+        tracked = subprocess.run(
+            ["git", "ls-files", "--error-unmatch", path],
+            cwd=directory, capture_output=True, text=True, timeout=10,
+        )
+        if tracked.returncode != 0:
+            return None
+        diff = subprocess.run(
+            ["git", "diff", "-U0", "--no-color", "HEAD", "--", path],
+            cwd=directory, capture_output=True, text=True, timeout=10,
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        return set()
+    lines = set()
+    for match in re.finditer(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", diff.stdout, re.MULTILINE):
+        start, count = int(match.group(1)), int(match.group(2) or "1")
+        lines.update(range(start, start + count))
+    return lines
 
 
 def main():
@@ -96,44 +139,48 @@ def main():
         data = json.load(sys.stdin)
     except Exception:
         return 0
-
     if data.get("stop_hook_active"):
         return 0
-
-    root = repository_root(data.get("cwd") or os.getcwd())
-    if not root:
+    transcript = data.get("transcript_path")
+    if not transcript or not os.path.isfile(transcript):
         return 0
 
-    checker = find_checker(root)
-    if not checker:
+    turn = this_turn(read_tail(transcript))
+    edits = last_edit_positions(turn)
+    if not edits:
         return 0
 
-    files = edited_php_files(data.get("transcript_path"), root)
-    if not files:
+    findings = []
+    changed_cache = {}
+    for position, path, line, message, source in reported_errors(turn):
+        if path not in edits or edits[path] > position or TEST_PATH.search(path):
+            continue
+        if path not in changed_cache:
+            changed_cache[path] = changed_lines(path)
+        changed = changed_cache[path]
+        if changed is not None and line not in changed:
+            continue
+        findings.append(f"{path}:{line}  {message}" + (f"  [{source}]" if source else ""))
+
+    findings = list(dict.fromkeys(findings))
+    if not findings:
         return 0
 
-    try:
-        result = subprocess.run(
-            [checker, "--new", *files],
-            cwd=root, capture_output=True, text=True, timeout=TIMEOUT,
-        )
-    except (subprocess.TimeoutExpired, OSError):
-        return 0
-
-    # 3 is "tooling unavailable" - never a reason to block a turn.
-    if result.returncode != 1:
-        return 0
-
+    listed = "\n".join(findings[:MAX_LISTED])
+    more = f"\n... and {len(findings) - MAX_LISTED} more" if len(findings) > MAX_LISTED else ""
     print(
-        "The language server reports errors on lines this turn changed:\n\n"
-        f"{result.stdout.strip()}\n\n"
-        "These are real: an undefined variable or a missing method is a 500 at "
-        "runtime, and a passing test suite only means the branch is uncovered.\n"
-        "Fix them, or say in one line why the diagnostic is wrong.\n\n"
-        "Re-run with: " + os.path.relpath(checker, root) + " --new <file>",
+        "The language server reported errors on lines this turn changed, and the files "
+        f"were not edited again afterwards:\n\n{listed}{more}\n\n"
+        "An undefined variable or a missing method fails at runtime; a passing test suite "
+        "only means the branch is not covered. Fix them, or say in one line why the "
+        "diagnostic is wrong.",
         file=sys.stderr,
     )
     return 2
 
 
-sys.exit(main())
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception:
+        sys.exit(0)

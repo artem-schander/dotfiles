@@ -1,36 +1,6 @@
 -- things like custom filetypes. This just pure lua so anything that doesn't
 -- fit in the normal config locations above can go here
 
--- Set up custom filetypes
--- vim.filetype.add {
---   extension = {
---     foo = "fooscript",
---   },
---   filename = {
---     ["Foofile"] = "fooscript",
---   },
---   pattern = {
---     ["~/%.config/foo/.*"] = "fooscript",
---   },
--- }
-
--- vim.g.loaded_netrw = 0
--- vim.g.loaded_netrwPlugin = 0
---
--- vim.api.nvim_create_autocmd("BufReadPre", {
---   pattern = "scp://*",
---   callback = function()
---     -- vim.g.nvim_tree_disable_netrw = 0
---     -- vim.g.nvim_tree_hijack_netrw = 0
---
---     -- Check if netrw is not loaded yet, then load its scripts
---     if not package.loaded["netrw"] then
---       vim.cmd("runtime! plugin/netrw.vim")
---       vim.cmd("runtime! plugin/netrwPlugin.vim")
---     end
---   end,
--- })
-
 -- Undo-History Einstellungen
 vim.opt.undofile = true                    -- Persistente Undo-History aktivieren
 vim.opt.undodir = vim.fn.stdpath('data') .. '/undo'  -- Undo-Verzeichnis setzen
@@ -59,7 +29,6 @@ end, {})
 
 vim.api.nvim_set_hl(0, "SnacksIndentScope", { fg = "#565f89", nocombine = true })
 
--- vim.api.nvim_set_hl(0, "CodeCompanionNormal", { bg = "#1e222a" }) -- Use your preferred color
 vim.g.transparent_groups = vim.list_extend(
     vim.g.transparent_groups or {},
     {
@@ -120,11 +89,6 @@ vim.api.nvim_create_autocmd('BufNewFile', {
   end
 })
 
--- -- Manual mapping zum Anzeigen der Signatur im Insert (oder Normal) Mode
--- vim.keymap.set("i", "<C-k>", function()
---   vim.lsp.buf.signature_help()
--- end, { desc = "Show LSP signature help manually" })
-
-vim.keymap.set({ "i", "n" }, "<C-h>", function()
-  require("lsp_signature").toggle_float_win()
-end, { desc = "Toggle LSP signature window" })
+-- <C-h> and <C-k> stay AstroNvim's (smart-splits move, backspace), so: <C-k> in insert, <Leader>lh in normal mode
+vim.keymap.set("i", "<C-k>", function() require("lsp_signature").toggle_float_win() end, { desc = "Toggle LSP signature window" })
+vim.keymap.set("n", "<Leader>lh", function() require("lsp_signature").toggle_float_win() end, { desc = "Toggle LSP signature window" })

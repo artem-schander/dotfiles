@@ -1,3 +1,6 @@
+# no duplicate entries in PATH when this file is sourced again
+typeset -U path PATH
+
 export DOTFILES=$HOME/.dotfiles
 export ZSH=$DOTFILES/zsh/.oh-my-zsh
 
@@ -5,7 +8,7 @@ command_exists() {
     type "$1" > /dev/null 2>&1
 }
 
-COLORTERM="truecolor"
+export COLORTERM="truecolor"
 
 SPACESHIP_ROOT="$ZSH/custom/themes/spaceship-prompt"
 
@@ -37,23 +40,7 @@ SPACESHIP_DOCKER_SYMBOL=" " # "\uf308"
 # GIT
 # change git symbol
 SPACESHIP_GIT_SYMBOL=" " #  
-# remove git prefix
-# SPACESHIP_GIT_PREFIX=""
-# # Wrap git status to `[...]`
-# SPACESHIP_GIT_STATUS_PREFIX=" [ "
-# SPACESHIP_GIT_STATUS_SUFFIX="]"
-# # SPACESHIP_GIT_STATUS_COLOR="white"
-
-# SPACESHIP_GIT_STATUS_UNTRACKED=" " # "\uf7d5 " # ?
-# SPACESHIP_GIT_STATUS_ADDED="樂 " # "\uf914" # +
-# SPACESHIP_GIT_STATUS_MODIFIED=" " # "\uf704 " # !
-# SPACESHIP_GIT_STATUS_RENAMED=" " # "\uf553 " # »
 SPACESHIP_GIT_STATUS_DELETED="X" # "\uf655 " #  ✘
-# SPACESHIP_GIT_STATUS_STASHED="碑" # "\ufa4b" # $
-# SPACESHIP_GIT_STATUS_UNMERGED="שּׁ " # "\ufb2c " # =
-# SPACESHIP_GIT_STATUS_AHEAD=" " # "\uf55c " # ⇡
-# SPACESHIP_GIT_STATUS_BEHIND=" " # "\uf544 " # ⇣
-# SPACESHIP_GIT_STATUS_DIVERGED=" " # "\uf5fa " # ⇕
 
 # Set name of the theme to load.
 # Look in ~/.oh-my-zsh/themes/
@@ -96,7 +83,7 @@ SPACESHIP_PROMPT_ORDER=(
   char          # Prompt character
 )
 
-# Adds a newline character before each prompt line<Paste>
+# Adds a newline character before each prompt line
 SPACESHIP_PROMPT_ADD_NEWLINE="true"
 
 # Make the prompt span across two lines
@@ -116,67 +103,14 @@ SPACESHIP_PROMPT_PREFIXES_SHOW=false
 
 
 
-# Uncomment the following line to use case-sensitive completion.
-# CASE_SENSITIVE="true"
-
-# Uncomment the following line to use hyphen-insensitive completion. Case
-# sensitive completion must be off. _ and - will be interchangeable.
-# HYPHEN_INSENSITIVE="true"
-
-# Uncomment the following line to disable bi-weekly auto-update checks.
-# DISABLE_AUTO_UPDATE="true"
-
-# Uncomment the following line to change how often to auto-update (in days).
-# export UPDATE_ZSH_DAYS=13
-
-# Uncomment the following line to disable colors in ls.
-# DISABLE_LS_COLORS="true"
-
-# Uncomment the following line to disable auto-setting terminal title.
+# no automatic terminal title
 DISABLE_AUTO_TITLE=true
 
-# Uncomment the following line to enable command auto-correction.
-# ENABLE_CORRECTION="true"
-
-# Uncomment the following line to display red dots whilst waiting for completion.
-# COMPLETION_WAITING_DOTS="true"
-
-# Uncomment the following line if you want to disable marking untracked files
-# under VCS as dirty. This makes repository status check for large repositories
-# much, much faster.
-# DISABLE_UNTRACKED_FILES_DIRTY="true"
-
-# Uncomment the following line if you want to change the command execution time
-# stamp shown in the history command output.
-# The optional three formats: "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
-# HIST_STAMPS="mm/dd/yyyy"
-
-# Would you like to use another custom folder than $ZSH/custom?
-# ZSH_CUSTOM=/path/to/new-custom-folder
-
-# Which plugins would you like to load? (plugins can be found in ~/.oh-my-zsh/plugins/*)
-# Custom plugins may be added to ~/.oh-my-zsh/custom/plugins/
-# Example format: plugins=(rails git textmate ruby lighthouse)
-# Add wisely, as too many plugins slow down shell startup.
+# Plugins live in $ZSH/plugins and $ZSH/custom/plugins; every one slows down the shell start.
 plugins=(git git-flow macos common-aliases zoxide httpie history tmux fzf zsh-fzf-history-search)
 
-# You may need to manually set your language environment
-# export LANG=en_US.UTF-8
-
-# Compilation flags
-# export ARCHFLAGS="-arch x86_64"
-
-# ssh
-# export SSH_KEY_PATH="~/.ssh/dsa_id"
-
-# Aliases
-# Set personal aliases, overriding those provided by oh-my-zsh libs,
-# plugins, and themes. Aliases can be placed here, though oh-my-zsh
-# users are encouraged to define aliases within the ZSH_CUSTOM folder.
-# For a full list of active aliases, run `alias`.
-
-
-
+# English everywhere
+export LANG=en_US.UTF-8
 
 # display how long all tasks over 10 seconds take
 export REPORTTIME=10
@@ -196,21 +130,13 @@ if [[ -a ~/.localrc ]]; then
     source ~/.localrc
 fi
 
-# initialize autocomplete
-autoload -U compinit add-zsh-hook
-compinit
+# compinit runs once, inside oh-my-zsh.sh
+autoload -U add-zsh-hook
 
-for config ($DOTFILES/zsh/settings/**/*completion.sh) source $config
-
-# set lunarvim env vars
-# export LUNARVIM_RUNTIME_DIR=$HOME/.local/bin
-# export LUNARVIM_CONFIG_DIR=$HOME/.config/lvim
-# export LUNARVIM_CACHE_DIR=$HOME/.cache/lvim
 export PATH=$HOME/.local/bin:$PATH
 
 export VISUAL='nvim'
-
-export EDITOR='vim'
+export EDITOR='nvim'
 export GIT_EDITOR='nvim'
 
 export PATH=/usr/local/bin:$PATH
@@ -225,26 +151,15 @@ if [[ -d $HOME/.cargo/bin ]]; then
     export PATH=$HOME/.cargo/bin:$PATH
 fi
 
-# add ~/.cargo/bin
-if [[ -d $HOME/.gem/ruby/2.6.0/bin ]]; then
-    export PATH=$HOME/.gem/ruby/2.6.0/bin:$PATH
-fi
-
 # adding path directory for custom scripts
 export PATH=$DOTFILES/bin:$PATH
 
-# check for custom bin directory and add to path
 if [[ -d ~/.config/composer/vendor/bin ]]; then
     export PATH=~/.config/composer/vendor/bin:$PATH
 fi
 if [[ -d ~/.composer/vendor/bin ]]; then
     export PATH=~/.composer/vendor/bin:$PATH
 fi
-# export PATH=./vendor/bin:$PATH
-
-# add local composer bin to PATH
-export PATH="./vendor/bin:$PATH"
-
 if [[ -d $HOME/.local/share/bob/nvim-bin ]]; then
     export PATH=$HOME/.local/share/bob/nvim-bin/:$PATH
 fi
@@ -254,26 +169,45 @@ if [[ -d "$(python3 -m site --user-base)/bin" ]]; then
     export PATH="$(python3 -m site --user-base)/bin:$PATH"
 fi
 
-# check for custom bin directory and add to path
-# if [[ -d /usr/local/Cellar/python@2 ]]; then
-#     python2_dir=$(find /usr/local/Cellar/python@2 -maxdepth 1 -type d -name '2.*' -print | head -n1)
-#     if [[ -d $python2_dir/bin ]]; then
-#         export PATH=$python2_dir/bin:$PATH
-#     fi
-# fi
-
-# /usr/local/opt/python@3.13/libexec/bin
-if [[ -d /usr/local/opt/python@3.13/libexec/bin ]]; then
-    export PATH=/usr/local/opt/python@3.13/libexec/bin:$PATH
-fi
-
-# add .nvm to path if folder exists
+# node: the default version is on PATH at once (scripts with #!/usr/bin/env node work in every shell),
+# nvm itself loads on the first nvm/node/npm/npx/yarn call or in a directory with a .nvmrc
 if [[ -d ~/.nvm ]]; then
-    export PATH=~/.nvm:$PATH
     export NVM_DIR="$HOME/.nvm"
 
-    [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-    [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+    # follow ~/.nvm/alias/default (alias chains like lts/*, a major version, node/stable) to the highest installed version
+    () {
+        setopt local_options numeric_glob_sort
+        local name=$(<$NVM_DIR/alias/default) 2>/dev/null
+        local versions=$NVM_DIR/versions/node
+        local step
+        for step in 1 2 3 4 5; do
+            [[ -f $NVM_DIR/alias/$name ]] || break
+            name=$(<$NVM_DIR/alias/$name)
+        done
+        local match=()
+        case $name in
+            system|iojs*) return ;;
+            v<->*|<->*) match=($versions/v${name#v}(|.*)(/NOn[1])) ;;
+        esac
+        (( $#match )) || match=($versions/v*(/NOn[1]))
+        (( $#match )) && path=($match[1]/bin $path)
+    }
+
+    _load_nvm() {
+        unset -f nvm node npm npx yarn _load_nvm
+        [[ -s $NVM_DIR/nvm.sh ]] && source $NVM_DIR/nvm.sh
+    }
+    for _lazy_command in nvm node npm npx yarn; do
+        eval "$_lazy_command() { _load_nvm; $_lazy_command \"\$@\"; }"
+    done
+    unset _lazy_command
+
+    # .nvmrc support: the nvm stub loads nvm, then switches
+    _use_nvmrc() {
+        [[ -r .nvmrc ]] && nvm use
+    }
+    add-zsh-hook chpwd _use_nvmrc
+    _use_nvmrc
 fi
 
 # check for custom bin directory and add to path
@@ -281,80 +215,21 @@ if [[ -d ~/bin ]]; then
     export PATH=~/bin:$PATH
 fi
 
-# if [[ -z "$TMUX" ]]; then
-#     if [[ "basename $(cat "/proc/$PPID/comm")" = "kitty" ]]; then
-#         export TERM=xterm-kitty
-#     else
-#         export TERM=xterm-256color-italic
-#     fi
-# fi
-
-export LANG=de_DE.UTF-8
-export LC_CTYPE=de_DE.UTF-8
-
 # install rbenv
 if command_exists rbenv; then
-    rval "$(rbenv init -)"
+    eval "$(rbenv init -)"
 fi
 
-if [[ -d ~/.rvm ]]; then
-    export PATH=$HOME/.rvm/bin:$PATH # Add RVM to PATH for scripting
-    source ~/.rvm/scripts/rvm
-fi
-
-# alias git to hub
-if command_exists hub; then
-    eval "$(hub alias -s)"
-fi
-
-# zoxide
-if command_exists zoxide; then
-    eval "$(zoxide init zsh)"
-fi
-
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+# fzf shell integration comes from the Oh My Zsh fzf plugin
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore --hidden --follow -g "!{.git,node_modules}/*" 2> /dev/null'
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 
-# Base16 shell setup
-BASE16_SHELL=$HOME/.config/base16-shell/
-[ -n "$PS1" ] && [ -s $BASE16_SHELL/profile_helper.sh ] && eval "$($BASE16_SHELL/profile_helper.sh)"
-
-# source nvm
-export NVM_DIR=~/.nvm
-
-load-nvmrc() {
-    if [[ -f .nvmrc && -r .nvmrc ]]; then
-        nvm use
-    fi
-}
-load-nvmrc
-
-if hash brew 2>/dev/null; then
-    # when sourcing, check and ensure that the correct Node version is set
-    # source $(brew --prefix nvm)/nvm.sh
-    # load-nvmrc
-
-    source `brew --prefix`/etc/profile.d/z.sh
-fi
-
 export PATH="$HOME/.yarn/bin:$PATH"
 
-# if [[ -d $(brew --prefix homebrew/php/php71)/bin ]]; then
-#     export PATH="$(brew --prefix homebrew/php/php71)/bin:$PATH"
-# elif [[ -d $(brew --prefix homebrew/php/php70)/bin ]]; then
-#     export PATH="$(brew --prefix homebrew/php/php70)/bin:$PATH"
-# fi
-
-test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
-
-# if [[ -x "$(command -v neofetch)" ]]; then
-#     neofetch
-# fi
-
-# if [[ -x "$(command -v keychain)" ]]; then
-#     eval $(keychain --eval --quiet id_rsa)
-# fi
+# the mason install of nvim: tools such as intelephense (appended, a real install wins)
+if [[ -d $HOME/.local/share/nvim/mason/bin ]]; then
+    path+=($HOME/.local/share/nvim/mason/bin)
+fi
 
 export BAT_CONFIG_PATH=$HOME/.config/bat/bat.conf
 
@@ -369,9 +244,4 @@ source $ZSH/oh-my-zsh.sh
   PROMPT='${${${$(spaceship_prompt)//\%\%/'$z'}//\%B}//'$z'/%%}'
 }
 
-ulimit -S -n 20480
-
-# set locale
-export LC_CTYPE=en_US.UTF-8
-export LC_MESSAGES=en_US.UTF-8
-export LC_ALL=en_US.UTF-8
+ulimit -S -n 20480 2>/dev/null

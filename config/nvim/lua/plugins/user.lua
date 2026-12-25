@@ -1,30 +1,12 @@
--- if true then return {} end -- WARN: REMOVE THIS LINE TO ACTIVATE THIS FILE
-
--- You can also add or configure plugins by creating files in this `plugins/` folder
--- PLEASE REMOVE THE EXAMPLES YOU HAVE NO INTEREST IN BEFORE ENABLING THIS FILE
--- Here are some examples:
-
--- local function session_name_to_filename(name)
---   -- This matches resession's internal logic for session filenames
---   return (name:gsub("/", "%%%%"))
--- end
-
 ---@type LazySpec
 return {
 
-  -- == Examples of Adding Plugins ==
-
-  "LunarVim/lunar.nvim",
   "xiyaowong/transparent.nvim",
-
-  "andweeb/presence.nvim",
   {
     "ray-x/lsp_signature.nvim",
     event = "BufRead",
     config = function() require("lsp_signature").setup() end,
   },
-
-  -- == Examples of Overriding Plugins ==
 
   {
     "AstroNvim/astrolsp",
@@ -38,19 +20,6 @@ return {
 
       local astro = require "astrocore"
       local is_available = astro.is_available
-
-      vim.cmd "set inccommand=split"
-      -- vim.cmd "set iskeyword+=-"
-      vim.cmd "set iskeyword+=$"
-      vim.cmd "set whichwrap+=<,>,[,],h,l"
-      vim.cmd "set incsearch" -- set incremental search, like modern browsers
-      vim.cmd "set magic" -- Set magic on, for regex
-
-      vim.cmd "set nolist" -- hide invisible chars
-      -- vim.cmd "set listchars=tab:> ,space:·,eol:¬,trail:-,extends:❯,precedes:❮" -- ⚬ ● • ¤ » ø Θ 0 O ⟶  ⟼  ⏤ ⤚
-      vim.cmd "set listchars=tab:-->,space:⋅,eol:↴,trail:-,extends:❯,precedes:❮" -- ⚬ ● • ¤ » ø Θ 0 O ⟶  ⟼  ⏤ ⤚
-      vim.cmd "set showbreak=↪" -- ↩︎  …
-      vim.cmd "set number relativenumber"
 
       -- better indenting
       vim.keymap.set("n", "<S-Tab>", "<<")
@@ -122,44 +91,10 @@ return {
         desc = "Toggle Invisible Characters",
       }
 
-      maps.n["<Leader>h"] = {
-        function() require("fzf-lua").buffers() end,
-        desc = "Find buffers",
+      maps.n["<Leader>j"] = {
+        function() require("fzf-lua").grep_project() end,
+        desc = "Find Text",
       }
-      maps.n["<Leader>y"] = {
-        function() require("fzf-lua").git_status() end,
-        desc = "Find uncommitted files",
-      }
-      maps.n["<Leader>a"] = {
-        function()
-          require("fzf-lua").files {
-            fd_opts = "--color=never --type f --hidden --follow --no-ignore",
-            rg_opts = "--color=never --files --hidden --follow --no-ignore",
-          }
-        end,
-        desc = "Find All Files",
-      }
-      if vim.fn.executable "rg" == 1 then
-        if vim.fn.executable "git" == 1 then
-          maps.n["<Leader>s"] = {
-            -- function() require("fzf-lua").live_grep { cmd = "git grep --line-number --column --color=always" } end,
-            function() require("fzf-lua").files() end,
-            desc = "Find Files",
-          }
-        end
-      end
-
-      if vim.fn.executable "git" == 1 then
-        maps.n["<Leader>j"] = {
-          function() require("fzf-lua").grep_project() end,
-          desc = "Find Text",
-        }
-      else
-        maps.n["<Leader>j"] = {
-          function() require("fzf-lua").live_grep() end,
-          desc = "Find Text",
-        }
-      end
     end,
   },
 
@@ -215,24 +150,6 @@ return {
       })
     end,
   },
-
-  -- {
-  --   "numToStr/Comment.nvim",
-  --   opts = {
-  --     pre_hook = function(ctx)
-  --       local U = require("Comment.utils")
-  --       local calculate = require("ts_context_commentstring.internal").calculate_commentstring
-  --       local location = (ctx.ctype == U.ctype.block)
-  --       and require("ts_context_commentstring.utils").get_cursor_location()
-  --       or ((ctx.cmotion == U.cmotion.v or ctx.cmotion == U.cmotion.V)
-  --       and require("ts_context_commentstring.utils").get_visual_start_location())
-  --       return calculate {
-  --         key = (ctx.ctype == U.ctype.line) and "__default" or "__multiline",
-  --         location = location,
-  --       }
-  --     end,
-  --   },
-  -- },
 
   -- You can disable default plugins as follows:
   { "max397574/better-escape.nvim", enabled = false },
@@ -290,35 +207,6 @@ return {
   { "tpope/vim-repeat" },
 
   { "chrisbra/csv.vim" },
-  { "editorconfig/editorconfig-vim" },
-  -- {
-  --   "Shatur/neovim-session-manager",
-  --   dependencies = { "nvim-lua/plenary.nvim" },
-  --   event = "VeryLazy",
-  --   config = function()
-  --     local Path = require "plenary.path"
-  --     local config = require "session_manager.config"
-  --     require("session_manager").setup {
-  --       sessions_dir = Path:new(vim.fn.stdpath "data", "sessions"), -- The directory where the session files will be saved.
-  --       -- session_filename_to_dir = session_filename_to_dir, -- Function that replaces symbols into separators and colons to transform filename into a session directory.
-  --       -- dir_to_session_filename = dir_to_session_filename, -- Function that replaces separators and colons into special symbols to transform session directory into a filename. Should use `vim.uv.cwd()` if the passed `dir` is `nil`.
-  --       -- autoload_mode = config.AutoloadMode.LastSession, -- Define what to do when Neovim is started without arguments. See "Autoload mode" section below.
-  --       -- autoload_mode = config.AutoloadMode.Disabled,
-  --       autoload_mode = config.AutoloadMode.Disabled,
-  --       autosave_last_session = true, -- Automatically save last session on exit and on session switch.
-  --       autosave_ignore_not_normal = true, -- Plugin will not save a session when no buffers are opened, or all of them aren't writable or listed.
-  --       autosave_ignore_dirs = {}, -- A list of directories where the session will not be autosaved.
-  --       autosave_ignore_filetypes = { -- All buffers of these file types will be closed before the session is saved.
-  --         "alpha",
-  --         "gitcommit",
-  --         "gitrebase",
-  --       },
-  --       autosave_ignore_buftypes = {}, -- All buffers of these bufer types will be closed before the session is saved.
-  --       autosave_only_in_session = false, -- Always autosaves session. If true, only autosaves after a session is active.
-  --       max_path_length = 80, -- Shorten the display path if length exceeds this threshold. Use 0 if don't want to shorten the path at all.
-  --     }
-  --   end,
-  -- },
   {
     "folke/flash.nvim",
     -- event = "VeryLazy",
@@ -368,36 +256,6 @@ return {
     "lfv89/vim-interestingwords",
     config = function() vim.cmd "source ~/.config/nvim/vimscript/interestingwords.vim" end,
   },
-  -- NOTE: cannot highlight selection
-  -- {
-  --   "Mr-LLLLL/interestingwords.nvim",
-  --   config = function()
-  --     require("interestingwords").setup {
-  --       colors = {
-  --         "#A4E57E",
-  --         "#FFDB72",
-  --         "#E06C75",
-  --         "#FFB3FF",
-  --         "#D19A66",
-  --         "#DBDFE6",
-  --         "#A38CFF",
-  --         "#C6F8DD",
-  --         "#B8AFA9",
-  --         "#8CCBEA",
-  --       },
-  --       search_count = true,
-  --       navigation = true,
-  --       scroll_center = true,
-  --       search_key = false,
-  --       cancel_search_key = false,
-  --       color_key = false,
-  --       cancel_color_key = false,
-  --     }
-  --     -- wk.register {
-  --     --   ["<leader>m"] = false,
-  --     -- }
-  --   end,
-  -- },
   {
     "Wansmer/treesj",
     dependencies = { "nvim-treesitter" },
@@ -476,11 +334,6 @@ return {
       }
     end,
   },
-  -- {
-  --   "vhyrro/luarocks.nvim",
-  --   priority = 1000, -- Very high priority is required, luarocks.nvim should run as the first plugin in your config.
-  --   config = true,
-  -- },
   {
     "varnishcache-friends/vim-varnish",
     ft = "vcl",

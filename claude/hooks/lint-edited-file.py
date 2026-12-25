@@ -18,7 +18,7 @@ SKIP_DIRS = ("/vendor/", "/node_modules/", "/dist/", "/build/", "/.venv/", "/sto
 def project_root(path):
     directory = os.path.dirname(os.path.abspath(path))
     while directory != "/":
-        if os.path.isdir(os.path.join(directory, ".git")):
+        if os.path.exists(os.path.join(directory, ".git")):
             return directory
         directory = os.path.dirname(directory)
     return None

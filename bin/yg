@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
 
-# create $HOME/npmbin directory and set that in your PATH
+# Install a global yarn package into $HOME/npmbin; add it to your PATH:
 # export PATH="$HOME/npmbin/node_modules/.bin:$PATH"
 # https://github.com/Schniz/fnm/issues/110
-yg() {
-  cd $HOME/npmbin
-  yarn add $@
-  cd -
-}
+mkdir -p "$HOME/npmbin" && cd "$HOME/npmbin" && yarn add "$@"

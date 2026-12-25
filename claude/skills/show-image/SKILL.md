@@ -13,7 +13,7 @@ socket="unix:$(ls -t /tmp/mykitty* 2>/dev/null | head -1)"
 kitten @ --to "$socket" launch --type=overlay --title="$(basename "$IMAGE")" kitten icat --hold "$IMAGE"
 ```
 
-`--to` names kitty's newest socket (`/tmp/mykitty-<pid>` from `kitty.conf`, `/tmp/mykitty` from the i3 launcher): a session started before a kitty restart
+`--to` names kitty's newest socket (always `/tmp/mykitty-<pid>`, kitty appends its PID to the `listen_on` of `kitty.conf`): a session started before a kitty restart
 still carries the old address in `KITTY_LISTEN_ON`.
 
 - `$IMAGE` is an absolute path. The overlay covers the user's active kitty window and closes on any key.

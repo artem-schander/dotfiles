@@ -63,11 +63,6 @@ return {
       table.insert(shift_tab, #shift_tab, function()
         if vim.api.nvim_get_mode().mode == "i" then return vim.api.nvim_replace_termcodes("<C-d>", true, false, true) end
       end)
-      -- copilot: re-enable when subscription is active
-      opts.sources.providers.copilot = vim.tbl_extend("force", opts.sources.providers.copilot or {}, {
-        enabled = false,
-        score_offset = 1000,
-      })
       return opts
     end,
   },

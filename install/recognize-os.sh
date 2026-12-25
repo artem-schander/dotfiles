@@ -20,30 +20,23 @@ detect_os() {
         log "Detected: macOS"
     elif [ -f /etc/os-release ]; then
         # Modern Linux systems
-        . /etc/os-release
-        case "$ID" in
-            ubuntu)
+        # Read in a subshell so os-release variables do not leak into the caller
+        local os_ids os_id
+        os_ids=$(. /etc/os-release; echo "$ID $ID_LIKE")
+        os_id=${os_ids%% *}
+        case " $os_ids " in
+            *" ubuntu "*|*" debian "*)
                 export OS=Ubuntu
-                log "Detected: Ubuntu Linux"
+                log "Detected: $os_id (Debian/Ubuntu family)"
                 ;;
-            arch)
+            *" arch "*)
                 export OS=Arch
-                log "Detected: Arch Linux"
-                ;;
-            manjaro)
-                export OS=Arch
-                log "Detected: Manjaro Linux (Arch-based)"
+                log "Detected: $os_id (Arch family)"
                 ;;
             *)
-                # Try to detect Ubuntu by checking for specific files
-                if [ -n "$(cat /etc/os-release 2>/dev/null | grep -i ubuntu)" ]; then
-                    export OS=Ubuntu
-                    log "Detected: Ubuntu-based Linux"
-                else
-                    log "Warning: Unsupported Linux distribution: $ID"
-                    log "Supported: Ubuntu, Arch Linux, Manjaro"
-                    export OS=""
-                fi
+                log "Warning: Unsupported Linux distribution: $os_id"
+                log "Supported: Ubuntu/Debian family, Arch family (Manjaro)"
+                export OS=""
                 ;;
         esac
     elif [ -f "/etc/arch-release" ]; then

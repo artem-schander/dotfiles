@@ -7,8 +7,15 @@ SYMBOL_EMPTY='|'
 SECTIONS=10 # max 1000
 
 if [[ `uname` == 'Linux' ]]; then
-  current_charge=$(cat /proc/acpi/battery/BAT1/state | grep 'remaining capacity' | awk '{print $3}')
-  total_charge=$(cat /proc/acpi/battery/BAT1/info | grep 'last full capacity' | awk '{print $4}')
+  battery=$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -n 1)
+  [[ -z $battery ]] && exit 0
+  if [[ -r $battery/energy_now ]]; then
+    current_charge=$(cat "$battery/energy_now")
+    total_charge=$(cat "$battery/energy_full")
+  else
+    current_charge=$(cat "$battery/charge_now")
+    total_charge=$(cat "$battery/charge_full")
+  fi
 else
   battery_info=`ioreg -rc AppleSmartBattery`
   current_charge=$(echo $battery_info | grep -o '"CurrentCapacity" = [0-9]\+' | awk '{print $3}')

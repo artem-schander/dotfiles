@@ -65,12 +65,12 @@ Each step is its own script in `install/` and can be run alone, for example `sou
 ### Editor
 
 - **Neovim** with **AstroNvim 6**.
-- Community packs for Blade, Vue, Python (basedpyright and ruff) and Markdown preview, plus colour schemes (Tokyo Night, Catppuccin, Kanagawa, Rose Pine and others).
-- Testing and debugging with Neotest (PHPUnit, Pest, Jest) and nvim-dap; AI completion with Copilot and minuet.
+- Community packs for Blade, Vue, Python (basedpyright and ruff) and Markdown preview, with the Tokyo Night colour scheme.
+- Testing and debugging with Neotest (PHPUnit, Pest, Jest) and nvim-dap; AI completion with minuet and Claude Code integration with claudecode.nvim.
 
 ### Command line tools (macOS list, the Linux installers install their equivalents)
 
-git, curl, wget, tree, htop, jq, ripgrep, ack, fzf, fd, bat, universal-ctags, git-flow, lazygit, lazydocker, hub, diff-so-fancy, zoxide, highlight, unzip, brotli, Sublime Merge.
+git, curl, wget, tree, htop, jq, ripgrep, ack, fzf, fd, bat, universal-ctags, git-flow, lazygit, lazydocker, gh, diff-so-fancy, zoxide, highlight, unzip, brotli, Sublime Merge.
 
 ### Languages and services
 
@@ -105,9 +105,8 @@ Fonts go to `~/Library/Fonts` on macOS and `~/.local/share/fonts` on Linux. Font
 ├── zsh/                zshrc, Oh My Zsh, settings, aliases, functions
 ├── tmux/               tmux.conf and tmux.conf.local
 ├── git/                gitconfig, global gitignore, hook templates
-├── claude/             Claude Code: global instructions, hooks, statusline, skills
+├── claude/             Claude Code: hooks, statusline, skills, shared settings
 ├── bin/                small scripts, on the PATH
-├── applescripts/       macOS automation
 └── resources/          fonts, themes, screenshots
 ```
 
@@ -130,7 +129,7 @@ Fonts go to `~/Library/Fonts` on macOS and `~/.local/share/fonts` on Linux. Font
 
 If a real file or folder is already where a link should go, it is moved to `<name>.bak` next to it. An existing `.bak` is overwritten. Existing links are left alone.
 
-`install/claude.sh` links `claude/CLAUDE.md`, the hooks, the statusline script and the skills into `~/.claude`. `settings.json` is merged instead of linked: Claude Code rewrites that file and keeps machine-specific keys in it, which are preserved.
+`install/claude.sh` links the hooks, the statusline script and the skills into `~/.claude`. Personal instructions (`CLAUDE.md`) and work-specific hooks live in a private companion folder `~/.dotfiles-private` with the same layout; when it exists, `install/claude.sh` and `install/link.sh` link its files too and merge its `claude/settings.json` hooks into the shared ones. The hook `lsp-diagnostics.py` works with Claude Code's official LSP plugins (for example `php-lsp`, `typescript-lsp`): the plugin keeps the language server running and reports new errors after each edit, and the hook refuses to end a turn while an error sits on a line the turn changed. `settings.json` is merged instead of linked: Claude Code rewrites that file and keeps machine-specific keys in it, which are preserved.
 
 ## Tools and where their config lives
 
@@ -165,8 +164,6 @@ If a real file or folder is already where a link should go, it is moved to `<nam
 | Script | Does |
 |---|---|
 | `tm` | choose a tmux session to attach to, or start a new one |
-| `fh` | search the shell history with fzf and put the choice on the command line |
-| `extract` | unpack an archive of any common type |
 | `git-modified` | list tracked files with the date of their last commit |
 | `git-clc` | copy a branch's commit hash to the clipboard |
 | `git-kill` | delete branches locally and on every remote |
@@ -202,7 +199,7 @@ The mouse is on: click to focus a pane, drag to resize, scroll to scroll back.
 
 ### Neovim
 
-Leader is `space`, local leader is `,`. Searching goes through fzf-lua instead of AstroNvim's default Telescope (`config/nvim/lua/plugins/fzf.lua`); Telescope remains for the git commit lists.
+Leader is `space`, local leader is `,`. Every search goes through fzf-lua instead of AstroNvim's default pickers (`config/nvim/lua/plugins/fzf.lua`); only notifications, projects and undo history keep AstroNvim's own picker.
 
 | Keys | Does |
 |---|---|
@@ -212,6 +209,8 @@ Leader is `space`, local leader is `,`. Searching goes through fzf-lua instead o
 | `space f c` | search the word under the cursor |
 | `space f b` | open buffers |
 | `space g t` | git status |
+| `space g c` | git commits |
+| `space l h` | show the function signature, `ctrl+k` in insert mode |
 | `space g g` | lazygit |
 | `space t` | terminals |
 
@@ -224,8 +223,12 @@ Leader is `space`, local leader is `,`. Searching goes through fzf-lua instead o
 | `c <project>` | change to `~/Code/<project>` |
 | `..`, `...` | go up one or two folders |
 | `gst`, `gco`, `gp` … | git shortcuts from the Oh My Zsh git plugin |
-| `glog` | `git l`, the graph log from the git config |
-| `fh` | fzf over the shell history |
+| `extract <file>` | unpack an archive of any common type |
+| `ctrl+r` | search the shell history with fzf (zsh-fzf-history-search) |
+
+### Node
+
+The default Node version from nvm is on the `PATH` in every new shell, but nvm itself only loads on the first `nvm`, `node`, `npm`, `npx` or `yarn`, which keeps the shell start fast. A folder with an `.nvmrc` switches to its version when you `cd` into it.
 
 ### kitty
 
@@ -237,7 +240,7 @@ Leader is `space`, local leader is `,`. Searching goes through fzf-lua instead o
 
 ### Personal settings and secrets
 
-Put machine-specific settings, API keys and private aliases into `~/.localrc`; `.zshrc` sources it and it is not part of the repository:
+Put machine-specific settings, API keys and private aliases into `~/.localrc`, a plain file outside the repository; `.zshrc` sources it:
 
 ```bash
 export GITHUB_TOKEN="…"
@@ -307,8 +310,7 @@ nvim   # installs the plugins again
 
 ### Notes
 
-- `config/alacritty/` holds an older Alacritty config; Alacritty is not installed any more.
-- Some scripts in `install/` are not called by `install.sh` and are meant to be run by hand: `i3-gaps.sh`, `polybar.sh`, `rofi.sh`, `kitty.sh`, `nginx.sh`, `neo.sh`, `backup.sh`.
+- `install/kitty.sh` is not called by `install.sh`; run it by hand on Linux if kitty is not installed through the package manager.
 
 ## Acknowledgements
 

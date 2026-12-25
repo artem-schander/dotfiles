@@ -30,14 +30,14 @@ if [[ "$OS" == "Arch" ]]; then
         echo "earlyoom already installed, skipping..."
     fi
 elif [[ "$OS" == "Ubuntu" ]]; then
-    if ! dpkg -l systemd-zram-generator >/dev/null 2>&1; then
+    if ! dpkg -s systemd-zram-generator >/dev/null 2>&1; then
         echo "Installing systemd-zram-generator..."
         sudo apt-get install -y systemd-zram-generator
     else
         echo "systemd-zram-generator already installed, skipping..."
     fi
 
-    if ! dpkg -l earlyoom >/dev/null 2>&1; then
+    if ! dpkg -s earlyoom >/dev/null 2>&1; then
         echo "Installing earlyoom..."
         sudo apt-get install -y earlyoom
     else
@@ -47,13 +47,16 @@ fi
 
 # Create zram config
 echo "Configuring zram..."
-sudo tee /etc/systemd/zram-generator.conf > /dev/null << 'EOF'
-[zram0]
+zram_config='[zram0]
 zram-size = ram
 compression-algorithm = zstd
 swap-priority = 100
-fs-type = swap
-EOF
+fs-type = swap'
+if [[ -f /etc/systemd/zram-generator.conf && "$(cat /etc/systemd/zram-generator.conf)" != "$zram_config" ]]; then
+    echo "Note: /etc/systemd/zram-generator.conf exists and differs, leaving it unchanged."
+else
+    echo "$zram_config" | sudo tee /etc/systemd/zram-generator.conf > /dev/null
+fi
 
 # Create sysctl tuning for zram
 echo "Configuring sysctl for zram..."

@@ -1,7 +1,8 @@
 #!/bin/sh
-# Kill every Chrome tab renderer, keep the tabs open: they turn into a
-# "sad tab" that reloads on click. Extension processes are spared.
-pids=$(ps -Ao pid=,command= | grep -- '--type=renderer' | grep -v -- '--extension-process' | grep -v grep | awk '{print $1}')
+# Kill every Google Chrome tab renderer, keep the tabs open: they turn into a
+# "sad tab" that reloads on click. Extension processes are spared, other
+# Chromium based apps (Electron) are not touched.
+pids=$(ps -Ao pid=,command= | grep -- '--type=renderer' | grep -E 'Google Chrome|google/chrome' | grep -v -- '--extension-process' | grep -v grep | awk '{print $1}')
 [ -z "$pids" ] && { echo "no Chrome renderers running"; exit 0; }
 echo "$pids" | wc -l | xargs echo "killing renderers:"
 kill $pids

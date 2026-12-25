@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+cd "$(dirname "$0")" || exit 1
+
 export RED="$(tput setaf 1)"
 export GREEN="$(tput setaf 2)"
 export YELLOW="$(tput setaf 3)"
@@ -138,7 +140,7 @@ if ! command_exists zsh; then
     handle_error "zsh not found. Please install zsh and re-run installation"
 elif ! [[ $SHELL =~ .*zsh.* ]]; then
     echo -e "\n${YELLOW}Configuring zsh as default shell${NORMAL}"
-    chsh -s $(which zsh) || echo -e "${YELLOW}Warning: Could not change default shell to zsh. You may need to do this manually.${NORMAL}"
+    chsh -s "$(which zsh)" || echo -e "${YELLOW}Warning: Could not change default shell to zsh. You may need to do this manually.${NORMAL}"
 fi
 
 echo -e "\n\n${GREEN}================================================================="

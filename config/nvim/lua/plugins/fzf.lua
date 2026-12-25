@@ -1,124 +1,84 @@
--- if true then return {} end -- WARN: REMOVE THIS LINE TO ACTIVATE THIS FILE
-
 ---@type LazySpec
 return {
   {
     "ibhagwan/fzf-lua",
     event = "VeryLazy",
-    priority = 400,
     dependencies = {
       {
         "junegunn/fzf",
-        -- dir = "~/.fzf",
         lazy = true,
         build = "./install --bin",
       },
-
-      -- {
-      --   "junegunn/fzf.vim",
-      --   dependencies = { "junegunn/fzf" },
-      --   opts = function(_, opts)
-      --     vim.cmd "source ~/.config/nvim/vimscript/fzf.vim"
-      --     -- lvim.builtin.which_key.mappings["b"] = { "<cmd>Buffers<CR>", "Find Buffer" }
-      --     --
-      --     -- lvim.builtin.which_key.mappings["t"] = { ":RG<CR>", "Find Text" }
-      --     -- lvim.builtin.which_key.mappings["a"] = { ":Files<CR>", "Find File (w. hidden)" }
-      --     -- lvim.builtin.which_key.mappings["s"]["s"] = { ":Rg <c-r><c-w><CR>", "Find String Under Cursor" }
-      --     --
-      --     -- if vim.fn.isdirectory('.git') ~= 0 then
-      --     --   lvim.builtin.which_key.mappings["f"] = { "<cmd>GitFiles --cached --others --exclude-standard<CR>", "Find File" }
-      --     -- else
-      --     --   lvim.builtin.which_key.mappings["f"] = { "<cmd>FZF<CR>", "Find File" }
-      --     -- end
-      --   end,
-      --   enabled = false,
-      -- },
       {
         "AstroNvim/astrocore",
-        -- lazy = true,
-        opts = function(plugin, opts)
+        opts = function(_, opts)
           local maps = opts.mappings
-          -- local astro = require "astrocore"
-          -- local is_available = astro.is_available
-          maps.n["<Leader>f"] = vim.tbl_get(opts, "_map_sections", "f")
-          maps.n["<Leader>f'"] = { function() require("fzf-lua").marks() end, desc = "Find marks" }
-          maps.n["<Leader>f/"] = {
-            function() require("fzf-lua").lgrep_curbuf() end,
-            desc = "Find words in current buffer",
-          }
-          maps.n["<Leader>fa"] = {
-            function() require("fzf-lua").files { cwd = "~/.config" } end,
-            desc = "Find AstroNvim config files",
-          }
-          maps.n["<Leader>fb"] = {
-            function() require("fzf-lua").buffers() end,
-            desc = "Find buffers",
-          }
-          maps.n["<Leader>fc"] = { function() require("fzf-lua").grep_cword() end, desc = "Find word under cursor" }
-          maps.n["<Leader>fC"] = { function() require("fzf-lua").commands() end, desc = "Find commands" }
-          maps.n["<Leader>ff"] = { function() require("fzf-lua").files() end, desc = "Find files" }
-          maps.n["<Leader>fF"] = {
-            function()
-              require("fzf-lua").files {
-                fd_opts = "--color=never --type f --hidden --follow --no-ignore",
-                rg_opts = "--color=never --files --hidden --follow --no-ignore",
-              }
-            end,
-            desc = "Find all files",
-          }
-          maps.n["<Leader>fh"] = { function() require("fzf-lua").helptags() end, desc = "Find help" }
-          maps.n["<Leader>fk"] = { function() require("fzf-lua").keymaps() end, desc = "Find keymaps" }
-          -- maps.n["<Leader>fm"] = {}
-          maps.n["<Leader>fo"] = { function() require("fzf-lua").oldfiles() end, desc = "Find history" }
-          maps.n["<Leader>fr"] = { function() require("fzf-lua").registers() end, desc = "Find registers" }
-          maps.n["<Leader>ft"] = {
-            function() require("fzf-lua").colorschemes { winopts = { height = 0.33, width = 0.33 } } end,
-            desc = "Find themes",
+          local function fzf(name, options)
+            return function() require("fzf-lua")[name](options) end
+          end
+          local all_files = {
+            fd_opts = "--color=never --type f --hidden --follow --no-ignore",
+            rg_opts = "--color=never --files --hidden --follow --no-ignore",
           }
 
+          -- same keys and descriptions as AstroNvim's Snacks pickers, all on fzf-lua
+          maps.n["<Leader>f"] = vim.tbl_get(opts, "_map_sections", "f")
+          maps.n["<Leader>f'"] = { fzf "marks", desc = "Find marks" }
+          maps.n["<Leader>f/"] = { fzf "lgrep_curbuf", desc = "Find words in current buffer" }
+          maps.n["<Leader>fa"] = { fzf("files", { cwd = "~/.config" }), desc = "Find AstroNvim config files" }
+          maps.n["<Leader>fb"] = { fzf "buffers", desc = "Find buffers" }
+          maps.n["<Leader>fc"] = { fzf "grep_cword", desc = "Find word under cursor" }
+          maps.n["<Leader>fC"] = { fzf "commands", desc = "Find commands" }
+          maps.n["<Leader>ff"] = { fzf "files", desc = "Find files" }
+          maps.n["<Leader>fF"] = { fzf("files", all_files), desc = "Find all files" }
+          maps.n["<Leader>fh"] = { fzf "helptags", desc = "Find help" }
+          maps.n["<Leader>fk"] = { fzf "keymaps", desc = "Find keymaps" }
+          maps.n["<Leader>fl"] = { fzf "blines", desc = "Find lines" }
+          maps.n["<Leader>fm"] = { fzf "manpages", desc = "Find man" }
+          maps.n["<Leader>fo"] = { fzf "oldfiles", desc = "Find old files" }
+          maps.n["<Leader>fO"] = { fzf("oldfiles", { cwd_only = true }), desc = "Find old files (cwd)" }
+          maps.n["<Leader>fr"] = { fzf "registers", desc = "Find registers" }
+          maps.n["<Leader>fs"] = {
+            fzf("combine", { pickers = "buffers;oldfiles;files" }),
+            desc = "Find buffers/recent/files",
+          }
+          maps.n["<Leader>ft"] = { fzf("colorschemes", { winopts = { height = 0.33, width = 0.33 } }), desc = "Find themes" }
+          maps.n["<Leader>fT"] = { "<Cmd>TodoFzfLua<CR>", desc = "Find TODOs" }
+          -- no fzf-lua picker exists for notifications, projects and undo history:
+          -- <Leader>fn, <Leader>fp and <Leader>fu stay on AstroNvim's Snacks pickers
+
+          if vim.fn.executable "git" == 1 then
+            maps.n["<Leader>fg"] = { fzf "git_files", desc = "Find git files" }
+          end
           if vim.fn.executable "rg" == 1 then
             if vim.fn.executable "git" == 1 then
               maps.n["<Leader>fw"] = {
-                function() require("fzf-lua").live_grep { cmd = "git grep --line-number --column --color=always" } end,
+                fzf("live_grep", { cmd = "git grep --line-number --column --color=always" }),
                 desc = "Find words",
               }
-
-              maps.n["<Leader>fW"] = {
-                function() require("fzf-lua").live_grep() end,
-                desc = "Find words in all files",
-              }
+              maps.n["<Leader>fW"] = { fzf "live_grep", desc = "Find words in all files" }
             else
-              maps.n["<Leader>fw"] = {
-                function() require("fzf-lua").live_grep() end,
-                desc = "Find words in all files",
-              }
+              maps.n["<Leader>fw"] = { fzf "live_grep", desc = "Find words in all files" }
             end
-            maps.n["<Leader>f<CR>"] =
-              { function() require("fzf-lua").live_grep_resume() end, desc = "Resume previous search" }
           end
+          maps.n["<Leader>f<CR>"] = { fzf "resume", desc = "Resume previous search" }
 
           if vim.fn.executable "git" == 1 then
             maps.n["<Leader>g"] = vim.tbl_get(opts, "_map_sections", "g")
-            maps.n["<Leader>gb"] = {
-              function() require("fzf-lua").git_branches() end,
-              desc = "Git branches",
-            }
-            -- NOTE
-            -- maps.n["<Leader>gc"] = {
-            --   function() require("fzf-lua").git_commits() end,
-            --   desc = "Git commits (repository)",
-            -- }
-            -- maps.n["<Leader>gC"] = {
-            --   function() require("fzf-lua").git_bcommits() end,
-            --   desc = "Git commits (current file)",
-            -- }
-            maps.n["<Leader>gt"] = { function() require("fzf-lua").git_status() end, desc = "Git status" }
+            maps.n["<Leader>gb"] = { fzf "git_branches", desc = "Git branches" }
+            maps.n["<Leader>gc"] = { fzf "git_commits", desc = "Git commits (repository)" }
+            maps.n["<Leader>gC"] = { fzf "git_bcommits", desc = "Git commits (current file)" }
+            maps.n["<Leader>gt"] = { fzf "git_status", desc = "Git status" }
+            maps.n["<Leader>gT"] = { fzf "git_stash", desc = "Git stash" }
           end
+
+          maps.n["<Leader>ls"] = { fzf "lsp_document_symbols", desc = "Search symbols" }
+          maps.n["<Leader>lD"] = { fzf "diagnostics_workspace", desc = "Search diagnostics" }
         end,
       },
       {
         "AstroNvim/astrolsp",
-        opts = function(plugin, opts)
+        opts = function(_, opts)
           local maps = opts.mappings
 
           maps.n["<Leader>r"] = {
@@ -126,19 +86,6 @@ return {
             desc = "Find document symbols",
             cond = "textDocument/definition",
           }
-
-          -- maps.n["<Leader>ls"] = {
-          --   function()
-          --     -- if is_available "aerial.nvim" then
-          --     --   require("telescope").extensions.aerial.aerial()
-          --     -- else
-          --     --   require("fzf-lua").lsp_document_symbols()
-          --     -- end
-          --     require("fzf-lua").lsp_document_symbols()
-          --   end,
-          --   desc = "Search symbols",
-          --   cond = "textDocument/definition",
-          -- }
 
           maps.n["<Leader>lG"] = nil
           maps.n["<Leader>ls"] = {
@@ -259,22 +206,6 @@ return {
         ["--layout"] = "reverse",
         ["--border"] = "none",
       },
-      -- fzf '--color=' options (optional)
-      -- fzf_colors = {
-      --       ["fg"] = { "fg", "CursorLine" },
-      --       ["bg"] = { "bg", "Normal" },
-      --       ["hl"] = { "fg", "Comment" },
-      --       ["fg+"] = { "fg", "Normal" },
-      --       ["bg+"] = { "bg", "CursorLine" },
-      --       ["hl+"] = { "fg", "Statement" },
-      --       ["info"] = { "fg", "PreProc" },
-      --       ["prompt"] = { "fg", "Conditional" },
-      --       ["pointer"] = { "fg", "Exception" },
-      --       ["marker"] = { "fg", "Keyword" },
-      --       ["spinner"] = { "fg", "Label" },
-      --       ["header"] = { "fg", "Comment" },
-      --       ["gutter"] = { "bg", "Normal" },
-      --   },
     },
   },
 }
