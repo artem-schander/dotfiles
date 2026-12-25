@@ -47,7 +47,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$HOME/.claude/hooks/utc-zeitstempel-umrechnen.py\"",
+            "command": "python3 \"$HOME/.claude/hooks/utc-timestamps-to-local.py\"",
             "timeout": 10
           }
         ]

@@ -8,7 +8,7 @@
 local function get_php_version()
   local cwd = vim.fn.getcwd()
   local version_file = cwd .. "/.phpversion"
-  local version = "8.0" -- Standardwert, falls keine Datei gefunden wird
+  local version = "8.0" -- default when no .phpversion file is found
   if vim.fn.filereadable(version_file) == 1 then
     local f = io.open(version_file, "r")
     if f then
@@ -88,7 +88,7 @@ return {
               "SPL", "sqlite3", "standard", "superglobals", "sysvmsg", "sysvsem", "sysvshm", "tidy",
               "tokenizer", "xml", "xmlreader", "xmlrpc", "xmlwriter", "xsl", "Zend OPcache", "zip", "zlib",
               "wordpress", "woocommerce", "acf-pro", "wordpress-globals", "wp-cli", "genesis", "polylang",
-              "laravel" -- Laravel Stubs hinzufügen
+              "laravel" -- add the Laravel stubs
             },
             files = {
               maxSize = 5000000,

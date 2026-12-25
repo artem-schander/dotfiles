@@ -7,7 +7,7 @@ vim.opt.undodir = vim.fn.stdpath('data') .. '/undo'  -- Undo-Verzeichnis setzen
 vim.opt.undolevels = 10000                 -- Maximale Anzahl der Undo-Level (Standard: 1000)
 vim.opt.undoreload = 10000                 -- Anzahl der Zeilen, die beim Neuladen gespeichert werden
 
--- Das Undo-Verzeichnis erstellen, falls es nicht existiert
+-- create the undo directory if it does not exist
 local undo_dir = vim.fn.stdpath('data') .. '/undo'
 if vim.fn.isdirectory(undo_dir) == 0 then
     vim.fn.mkdir(undo_dir, 'p')
