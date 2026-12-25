@@ -1,2 +1,4 @@
 # written by `chezmoi init`: the source directory is this repository, not ~/.local/share/chezmoi
 sourceDir = {{ joinPath .chezmoi.homeDir ".dotfiles" | quote }}
+# the same file permissions on every machine and in CI, whatever the shell's umask (folders 755, files 644)
+umask = 0o022

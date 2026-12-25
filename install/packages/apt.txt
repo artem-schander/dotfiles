@@ -65,3 +65,4 @@ fzf
 bat
 docker-ce
 docker-compose
+zoxide
