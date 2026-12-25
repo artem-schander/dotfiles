@@ -19,7 +19,12 @@ check() {
 limit=$(command -v timeout || command -v gtimeout)
 
 # chezmoi manages every link: all of them are in place, and ~/.claude/settings.json is a real file
-check "chezmoi verify" chezmoi verify
+if ! check "chezmoi verify" chezmoi verify; then :; fi
+# on a mismatch, show which targets differ (A added, M modified, R script to run) and how
+if ! chezmoi verify >/dev/null 2>&1; then
+    chezmoi status
+    chezmoi diff --no-pager | head -60
+fi
 for link in ~/.zshrc ~/.tmux.conf ~/.config/nvim ~/.config/kitty ~/.claude/hooks/lsp-diagnostics.py; do
     check "symlink $link" test -L "$link"
     check "link target of $link exists" test -e "$link"
