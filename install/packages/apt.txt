@@ -23,7 +23,6 @@ php-cli
 php-mbstring
 php-curl
 php-xml
-neovim
 tmux
 zsh
 ripgrep

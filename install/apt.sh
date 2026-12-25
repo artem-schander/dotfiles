@@ -29,7 +29,7 @@ if [ ! -f /etc/apt/sources.list.d/docker.list ]; then
     echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list
 fi
 
-# neovim comes from the regular apt package below (may be older than upstream);
+# neovim is installed by install/nvim.sh from the official release (apt's is too old for the config);
 # lazygit has no apt package here, so it is skipped on Ubuntu.
 echo "Skipping lazygit on Ubuntu (install it from its GitHub release if needed)."
 

@@ -19,10 +19,24 @@ if [ "$OS" == "Darwin" ]; then
         echo "Neovim already installed, skipping..."
     fi
 elif [ "$OS" == "Ubuntu" ]; then
-    if ! command_exists nvim; then
-        echo "Installing neovim via apt..."
-        sudo apt update
-        sudo apt install -y neovim
+    # Ubuntu's apt neovim is far behind (0.9 on 24.04); the AstroNvim config needs a current release,
+    # so the official stable build goes to /opt/nvim, linked from /usr/local/bin.
+    if ! command_exists nvim || ! nvim --headless -c 'if has("nvim-0.12") | qa | else | cq | endif' >/dev/null 2>&1; then
+        case "$(uname -m)" in
+            aarch64|arm64) neovim_archive="nvim-linux-arm64" ;;
+            *) neovim_archive="nvim-linux-x86_64" ;;
+        esac
+        echo "Installing the stable neovim release ($neovim_archive)..."
+        neovim_download="$(mktemp -d)"
+        if curl -fsSL "https://github.com/neovim/neovim/releases/download/stable/$neovim_archive.tar.gz" -o "$neovim_download/nvim.tar.gz"; then
+            sudo rm -rf /opt/nvim
+            sudo mkdir -p /opt/nvim
+            sudo tar -xzf "$neovim_download/nvim.tar.gz" -C /opt/nvim --strip-components=1
+            sudo ln -sf /opt/nvim/bin/nvim /usr/local/bin/nvim
+        else
+            echo "Could not download neovim; install a current release by hand."
+        fi
+        rm -rf "$neovim_download"
     else
         echo "Neovim already installed, skipping..."
     fi
