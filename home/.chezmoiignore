@@ -1,0 +1,22 @@
+README.md
+
+{{ if ne .chezmoi.os "linux" -}}
+# X11 desktop, Linux only
+.Xresources
+.dmenurc
+.config/compton
+.config/conky
+.config/dmenu
+.config/i3
+.config/polybar
+.config/rofi
+.config/redshift.conf
+{{ end -}}
+
+{{ if not (stat (joinPath .chezmoi.homeDir ".dotfiles-private")) -}}
+# private companion repo missing (not cloned, no access): nothing links into it
+.claude/CLAUDE.md
+.claude/hooks/laravel-house-rules.py
+.claude/hooks/review-on-request.py
+.config/redshift.conf
+{{ end -}}

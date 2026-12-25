@@ -1,0 +1,72 @@
+name: install
+
+on:
+  push:
+  pull_request:
+
+# install.sh skips every prompt when CI=true, which GitHub sets. CI=true also makes chezmoi skip the private repo (no access).
+env:
+  TERM: xterm-256color
+
+jobs:
+  ubuntu:
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    timeout-minutes: 60
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Prerequisites
+        run: |
+          apt-get update
+          apt-get install -y git sudo curl zsh python3 lsb-release gnupg ca-certificates
+      - uses: actions/checkout@v4
+      - name: Create a regular user with the repository as ~/.dotfiles
+        run: |
+          useradd -m -s /bin/bash ci
+          echo 'ci ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/ci
+          cp -R "$GITHUB_WORKSPACE" /home/ci/.dotfiles
+          chown -R ci:ci /home/ci/.dotfiles
+      - name: Install
+        run: sudo -u ci -H env CI=true TERM=$TERM /home/ci/.dotfiles/install.sh
+      - name: Verify
+        run: sudo -u ci -H env CI=true TERM=$TERM /home/ci/.dotfiles/.github/scripts/verify.sh
+
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    timeout-minutes: 60
+    steps:
+      - name: Prerequisites
+        # base-devel: makepkg builds yay; xorg-server-xvfb: i3 -C needs an X server
+        run: pacman -Syu --noconfirm git sudo curl zsh python base-devel xorg-server-xvfb
+      - uses: actions/checkout@v4
+      - name: Create a regular user with the repository as ~/.dotfiles
+        # makepkg (yay) refuses to run as root
+        run: |
+          useradd -m -s /bin/bash ci
+          echo 'ci ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/ci
+          cp -R "$GITHUB_WORKSPACE" /home/ci/.dotfiles
+          chown -R ci:ci /home/ci/.dotfiles
+      - name: Install
+        run: sudo -u ci -H env CI=true TERM=$TERM /home/ci/.dotfiles/install.sh
+      - name: Verify
+        run: sudo -u ci -H env CI=true TERM=$TERM /home/ci/.dotfiles/.github/scripts/verify.sh
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the checkout as ~/.dotfiles
+        run: ln -s "$GITHUB_WORKSPACE" ~/.dotfiles
+      - name: Cache Homebrew downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/Homebrew
+          key: brew-${{ runner.os }}-${{ hashFiles('install/Brewfile') }}
+          restore-keys: brew-${{ runner.os }}-
+      - name: Install
+        run: ~/.dotfiles/install.sh
+      - name: Verify
+        run: ~/.dotfiles/.github/scripts/verify.sh

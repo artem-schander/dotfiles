@@ -23,7 +23,6 @@ echo "Installing fonts to: $FONT_DIR"
 
 # Create font directories
 mkdir -p "$FONT_DIR"
-mkdir -p "$DOTFILES/resources/fonts"
 
 echo "Installing fonts to: $FONT_DIR"
 
@@ -71,6 +70,11 @@ echo "Installing Nerd Fonts..."
 install_font "FiraCode" "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/FiraCode.zip"
 install_font "Hasklig" "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Hasklig.zip"
 install_font "JetBrainsMono" "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip"
+
+# Symbols-only Nerd Font as fallback for Linux (macOS gets it as a cask from install/Brewfile)
+if [ "$OS" != "Darwin" ]; then
+    install_font "NerdFontsSymbolsOnly" "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/NerdFontsSymbolsOnly.zip"
+fi
 
 # Install additional fonts
 echo "Installing additional fonts..."
@@ -236,14 +240,6 @@ else
 
     echo "Linux font installation completed"
     echo "Fonts are installed in ~/.local/share/fonts"
-fi
-
-# Copy existing fonts from resources if they exist
-if [ -d "$DOTFILES/resources/fonts" ]; then
-    echo "Copying existing fonts from resources..."
-    find "$DOTFILES/resources/fonts" -name "*.ttf" -o -name "*.otf" | while read font; do
-        cp "$font" "$FONT_DIR/" 2>/dev/null && echo "✓ Copied $(basename "$font")"
-    done
 fi
 
 echo -e "\n${GREEN}Font installation completed!${NORMAL}"

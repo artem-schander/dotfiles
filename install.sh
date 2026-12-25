@@ -55,8 +55,8 @@ fi
 
 success_message "Platform-specific packages installed"
 
-# Setup zram (Linux only - memory compression like macOS)
-if [ "$OS" != "Darwin" ]; then
+# Setup zram (Linux with systemd only - memory compression like macOS)
+if [ "$OS" != "Darwin" ] && [ -d /run/systemd/system ]; then
     echo -e "\n${GREEN}Setting up zram memory compression${NORMAL}"
     source install/zram.sh || handle_error "zram setup failed"
     success_message "zram configured"
@@ -67,20 +67,22 @@ echo -e "\n${GREEN}Setting up git configuration${NORMAL}"
 source install/git.sh || handle_error "Git setup failed"
 success_message "Git configured"
 
-# Initialize submodules
-echo -e "\n${GREEN}Initializing submodule(s)${NORMAL}"
-git submodule update --init --recursive || handle_error "Failed to initialize submodules"
-success_message "Submodules initialized"
-
 # Install oh-my-zsh
 echo -e "\n${GREEN}Installing Oh My Zsh${NORMAL}"
 source install/omz.sh || handle_error "Oh My Zsh installation failed"
 success_message "Oh My Zsh installed"
 
-# Create symlinks
-echo -e "\n${GREEN}Creating symlinks${NORMAL}"
-source install/link.sh || handle_error "Symlink creation failed"
-success_message "Symlinks created"
+# Put the configuration in place with chezmoi (source: ~/.dotfiles/home, see README)
+echo -e "\n${GREEN}Applying dotfiles with chezmoi${NORMAL}"
+if ! command_exists chezmoi; then
+    # Homebrew (Brewfile) and pacman provide it; Ubuntu 24.04 has no package
+    sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin" || handle_error "chezmoi installation failed"
+    export PATH="$HOME/.local/bin:$PATH"
+fi
+chezmoi init --source "$HOME/.dotfiles" --apply || handle_error "chezmoi apply failed"
+# the first pass may have cloned the private repo; the second one links the files in it
+chezmoi apply || handle_error "chezmoi apply failed"
+success_message "Dotfiles applied"
 
 # Install neovim and AstroNvim
 echo -e "\n${GREEN}Installing Neovim and AstroNvim${NORMAL}"
@@ -107,20 +109,10 @@ echo -e "\n${GREEN}Installing Node Version Manager${NORMAL}"
 source install/nvm.sh || handle_error "NVM installation failed"
 success_message "Node Version Manager installed"
 
-# Setup Claude Code
-echo -e "\n${GREEN}Setting up Claude Code${NORMAL}"
-source install/claude.sh || handle_error "Claude Code setup failed"
-success_message "Claude Code configured"
-
 # Install fonts
 echo -e "\n${GREEN}Installing fonts${NORMAL}"
 source install/fonts.sh || handle_error "Font installation failed"
 success_message "Fonts installed"
-
-# Link fontconfig drop-ins (Nerd Font symbol fallback, etc.)
-echo -e "\n${GREEN}Configuring fontconfig${NORMAL}"
-source install/fontconfig.sh || handle_error "fontconfig setup failed"
-success_message "fontconfig configured"
 
 # Dark color scheme (Linux only - read by browsers via xdg-desktop-portal)
 if [ "$OS" != "Darwin" ]; then
@@ -135,9 +127,11 @@ echo -e "\n${GREEN}Performing final setup${NORMAL}"
 # Create vim directories
 mkdir -p ~/.vim-tmp
 
-# Check if zsh is installed and set as default shell
+# Check if zsh is installed and set as default shell (not in CI or without a terminal: chsh asks for a password)
 if ! command_exists zsh; then
     handle_error "zsh not found. Please install zsh and re-run installation"
+elif [ "${CI:-}" = "true" ] || [ ! -t 0 ]; then
+    echo -e "\n${YELLOW}Not interactive, skipping chsh.${NORMAL}"
 elif ! [[ $SHELL =~ .*zsh.* ]]; then
     echo -e "\n${YELLOW}Configuring zsh as default shell${NORMAL}"
     chsh -s "$(which zsh)" || echo -e "${YELLOW}Warning: Could not change default shell to zsh. You may need to do this manually.${NORMAL}"

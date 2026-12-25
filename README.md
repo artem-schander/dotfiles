@@ -1,5 +1,7 @@
 # dotfiles
 
+![install](https://github.com/artem-schander/dotfiles/actions/workflows/install.yml/badge.svg)
+
 My development environment for macOS, Ubuntu and Arch Linux: kitty, tmux, zsh with Oh My Zsh and Spaceship, AstroNvim, i3 on Linux, and an installer that sets all of it up on a fresh machine.
 
 ## Contents
@@ -43,15 +45,17 @@ The same installer runs on every supported system. It detects which one it is on
 
 Then it runs these steps in order and stops with a message if one fails:
 
-1. **System packages** through that package manager (`install/brew.sh` plus the macOS defaults in `install/osx.sh`, `install/apt.sh` or `install/pacman.sh`). Linux also gets zram memory compression (`install/zram.sh`).
-2. **Git** configuration and the repository's submodules.
+1. **System packages** through that package manager (`install/brew.sh` plus the macOS defaults in `install/osx.sh`, `install/apt.sh` or `install/pacman.sh`). The package names are data: `install/Brewfile` on macOS (`brew bundle`, nothing is removed) and `install/packages/{apt,pacman,aur}.txt` on Linux, one package per line. Linux also gets zram memory compression (`install/zram.sh`).
+2. **Git** configuration.
 3. **Oh My Zsh** with the Spaceship prompt.
-4. **Symlinks** for every config file (see [How the configuration is linked](#how-the-configuration-is-linked)).
-5. **Neovim**, **tmux** with its plugin manager, **development tools**, **Composer**, **nvm** and the **Claude Code** config.
-6. **Fonts** and the font configuration. Linux also gets a dark GTK theme, Matcha-dark-azul (`install/theme.sh`).
+4. **chezmoi** puts every config file in place (see [How the configuration is linked](#how-the-configuration-is-linked)): links into `~/.config` and `~/`, the Claude Code config in `~/.claude` and the font configuration.
+5. **Neovim**, **tmux** with its plugin manager, **development tools**, **Composer** and **nvm**.
+6. **Fonts**. Linux also gets a dark GTK theme, Matcha-dark-azul (`install/theme.sh`).
 7. zsh becomes the login shell if it is not already.
 
-Each step is its own script in `install/` and can be run alone, for example `source install/link.sh` to recreate the symlinks.
+Each step is its own script in `install/` and can be run alone. The files are put in place by `chezmoi init --source ~/.dotfiles --apply`; run `chezmoi apply` to recreate the links.
+
+Without a terminal, or with `CI=true`, the installer asks nothing: the git identity stays as it is and the login shell is not changed. GitHub Actions runs it on Ubuntu, Arch and macOS for every push (`.github/workflows/install.yml`) and then checks the chezmoi-managed links (`chezmoi verify`), a zsh start, a headless Neovim start, the tmux config and, on Arch, the i3 config.
 
 ## What gets installed
 
@@ -76,7 +80,7 @@ git, curl, wget, tree, htop, jq, ripgrep, ack, fzf, fd, bat, universal-ctags, gi
 
 - PHP with Composer, Node.js with nvm and yarn, Python 3, cmake and ninja.
 - Docker and docker-compose.
-- PostgreSQL, MySQL, Redis (and SQLite on Ubuntu), installed by `install/dev.sh`.
+- PostgreSQL, MySQL, Redis (and SQLite on Ubuntu), installed from `install/Brewfile` and the Linux package lists.
 
 ### Fonts
 
@@ -87,9 +91,13 @@ git, curl, wget, tree, htop, jq, ripgrep, ack, fzf, fd, bat, universal-ctags, gi
 | Fira Code Nerd Font | general | Nerd Fonts release |
 | Hasklig Nerd Font | general | Nerd Fonts release |
 | Victor Mono | cursive italics | direct download |
-| Nerd Font symbols | icons in Neovim and the prompt | Homebrew |
+| Nerd Font symbols | icons in Neovim and the prompt | Homebrew on macOS, Nerd Fonts release on Linux |
 
-Fonts go to `~/Library/Fonts` on macOS and `~/.local/share/fonts` on Linux. Fonts kept in `resources/fonts/` are copied as well.
+Fonts go to `~/Library/Fonts` on macOS and `~/.local/share/fonts` on Linux. They are downloaded, none are stored in the repository.
+
+### Git hooks
+
+`git/gitconfig.symlink` sets a global `core.hooksPath` to `git/templates/hooks`, so the hooks apply to every repository, not only to new clones. There, every hook type is a symlink to one `dispatcher`. It runs `git/hooks/*.<hook type>` (secrets check, AI attribution, recent commits) and then the repository's own `.git/hooks/<hook type>` (and `<hook type>.project`), which git would otherwise skip. Arguments and stdin are passed on, and the first failing hook stops the chain. A repository that sets its own local `core.hooksPath` (husky, lefthook) bypasses the dispatcher.
 
 ### Linux desktop
 
@@ -100,36 +108,44 @@ Fonts go to `~/Library/Fonts` on macOS and `~/.local/share/fonts` on Linux. Font
 ```
 ~/.dotfiles/
 ├── install.sh          the installer
-├── install/            one script per installation step
+├── install/            one script per installation step, Brewfile and packages/ (apt, pacman, aur lists)
+├── home/               chezmoi source: describes which target links to which file below (`.chezmoiroot` points here)
+├── .github/            CI: installs everything on Ubuntu, Arch and macOS and checks the result
 ├── config/             linked into ~/.config (kitty, nvim, i3, polybar, rofi, lazygit, bat …)
 ├── zsh/                zshrc, Oh My Zsh, settings, aliases, functions
 ├── tmux/               tmux.conf and tmux.conf.local
-├── git/                gitconfig, global gitignore, hook templates
+├── git/                gitconfig, global gitignore, hook dispatcher (templates/hooks) and hooks (hooks)
 ├── claude/             Claude Code: hooks, statusline, skills, shared settings
-├── bin/                small scripts, on the PATH
-└── resources/          fonts, themes, screenshots
+├── bin/                small scripts, on the PATH (secrets-refresh renders ~/.localrc from 1Password)
+└── resources/          themes, i3 helper scripts, screenshots
 ```
 
 ## How the configuration is linked
 
-`install/link.sh` creates two kinds of links:
+[chezmoi](https://www.chezmoi.io) is the one mechanism that puts files in place. The repository keeps its layout (`zsh/`, `tmux/`, `config/`, `claude/` …); `.chezmoiroot` makes `home/` the chezmoi source, and `home/` only describes targets. Almost every entry is a `symlink_` file whose content is the repo path to link to, so `~/.zshrc` is a link to `zsh/zshrc.symlink` and editing it edits the repository:
 
-1. Every file named `*.symlink` (up to three folders deep) is linked into your home folder without the suffix, with a leading dot:
-   ```
-   zsh/zshrc.symlink          → ~/.zshrc
-   tmux/tmux.conf.symlink     → ~/.tmux.conf
-   git/gitconfig.symlink      → ~/.gitconfig
-   ```
-2. Every folder in `config/` is linked into `~/.config`:
-   ```
-   config/nvim/   → ~/.config/nvim
-   config/kitty/  → ~/.config/kitty
-   ```
-   `config/fontconfig` is the exception; `install/fontconfig.sh` links its files one by one, because the system writes into that folder too.
+```
+home/symlink_dot_zshrc.tmpl             → ~/.zshrc           → zsh/zshrc.symlink
+home/dot_config/symlink_nvim.tmpl       → ~/.config/nvim     → config/nvim
+home/dot_claude/hooks/symlink_<hook>.tmpl → ~/.claude/hooks/<hook> → claude/hooks/<hook>
+```
 
-If a real file or folder is already where a link should go, it is moved to `<name>.bak` next to it. An existing `.bak` is overwritten. Existing links are left alone.
+- `chezmoi diff` shows what an apply would change, `chezmoi apply` does it, `chezmoi verify` exits 0 when everything is in place. `chezmoi init --source ~/.dotfiles` once per machine (the installer does it) makes `~/.dotfiles` the source for all commands.
+- **Add a config file or folder:** put it in the repository, then add a file in `home/` that names the target and holds the link target, for example `home/dot_config/symlink_foo.tmpl` with the content `{{ dir .chezmoi.sourceDir }}/config/foo`. A name prefix `dot_` stands for a leading dot. Run `chezmoi diff`, then `chezmoi apply`. A new Claude hook or skill needs its own entry under `home/dot_claude/`.
+- **Linux only** (i3, polybar, rofi, compton, conky, dmenu, Xresources, redshift) and **private files** (when `~/.dotfiles-private` is missing) are excluded in `home/.chezmoiignore`.
+- **fontconfig:** only `config/fontconfig/conf.d/50-nerd-font-symbols.conf` is linked, because the system writes into that folder too; `home/run_onchange_after_fc-cache.sh.tmpl` refreshes the font cache when the file changes.
+- **`~/.claude/settings.json`** stays a real file: Claude Code rewrites it and keeps machine-specific keys (permissions, plugins, MCP servers) in it. `home/dot_claude/modify_settings.json.tmpl` merges into it on every apply: each top-level key of `claude/settings.json` replaces the local one, all other keys stay, and the `hooks` of the private file are appended per event without duplicates.
+- A real file already sitting where a link should go makes `chezmoi apply` show a diff and ask; run `chezmoi diff` first and move the file away yourself if you want to keep it.
 
-`install/claude.sh` links the hooks, the statusline script and the skills into `~/.claude`. Personal instructions (`CLAUDE.md`) and work-specific hooks live in a private companion folder `~/.dotfiles-private` with the same layout; when it exists, `install/claude.sh` and `install/link.sh` link its files too and merge its `claude/settings.json` hooks into the shared ones. The hook `lsp-diagnostics.py` works with Claude Code's official LSP plugins (for example `php-lsp`, `typescript-lsp`): the plugin keeps the language server running and reports new errors after each edit, and the hook refuses to end a turn while an error sits on a line the turn changed. `settings.json` is merged instead of linked: Claude Code rewrites that file and keeps machine-specific keys in it, which are preserved.
+The hook `lsp-diagnostics.py` works with Claude Code's official LSP plugins (for example `php-lsp`, `typescript-lsp`): the plugin keeps the language server running and reports new errors after each edit, and the hook refuses to end a turn while an error sits on a line the turn changed.
+
+### Private companion repository
+
+Personal instructions (`claude/CLAUDE.md`), work-specific hooks, the redshift location and the secrets template live in the private repository `artem-schander/dotfiles-private`. `home/.chezmoiexternal.toml.tmpl` clones it to `~/.dotfiles-private` when the directory is missing, unless `CI` or `DOTFILES_SKIP_PRIVATE` is set (no access). An existing clone is never touched. Links into it (`~/.claude/CLAUDE.md`, the private hooks, `~/.config/redshift.conf`) exist only while the directory exists, so the first `chezmoi apply` after a clone creates the clone and the next one the links; the installer runs both.
+
+### Secrets
+
+Secrets are not in this repository and not in a file under version control. `~/.dotfiles-private/localrc.tpl` is a template of `~/.localrc` in which each secret is a 1Password reference (`op://Vault/Item/field`). `secrets-refresh` (in `bin/`, on the PATH) renders it with the 1Password CLI `op inject` into `~/.localrc` (mode 600) and replaces the file only when that succeeded; it needs `op` installed and signed in. The shell never calls `op`: it only sources the rendered `~/.localrc`, so startup stays fast. Run `secrets-refresh` on a new machine and after changing a secret in 1Password; which items to create is in the README of the private repository.
 
 ## Tools and where their config lives
 
@@ -240,7 +256,7 @@ The default Node version from nvm is on the `PATH` in every new shell, but nvm i
 
 ### Personal settings and secrets
 
-Put machine-specific settings, API keys and private aliases into `~/.localrc`, a plain file outside the repository; `.zshrc` sources it:
+Put machine-specific settings and private aliases into `~/.localrc`, a plain file outside the repository; `.zshrc` sources it. API keys come from 1Password, see [Secrets](#secrets); `secrets-refresh` overwrites `~/.localrc` from the template in the private repository, so settings that should survive go there too:
 
 ```bash
 export GITHUB_TOKEN="…"
@@ -287,18 +303,13 @@ chsh -s "$(which zsh)"
 
 ### Get back a file that was replaced
 
-The installer moved it to `<name>.bak` next to the link, for example:
-
-```bash
-rm ~/.zshrc
-mv ~/.zshrc.bak ~/.zshrc
-```
+chezmoi does not make backups; a file you moved away yourself before `chezmoi apply` is still where you put it.
 
 ### Recreate the symlinks
 
 ```bash
-cd ~/.dotfiles
-source install/link.sh
+chezmoi diff    # what is missing or different
+chezmoi apply
 ```
 
 ### Reset Neovim

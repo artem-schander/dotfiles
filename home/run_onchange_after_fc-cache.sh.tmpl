@@ -1,0 +1,6 @@
+{{- if lookPath "fc-cache" -}}
+#!/bin/sh
+# refresh the font cache so new fontconfig rules take effect; reruns when the drop-in changes
+# {{ include (joinPath (dir .chezmoi.sourceDir) "config/fontconfig/conf.d/50-nerd-font-symbols.conf") | sha256sum }}
+fc-cache -f >/dev/null 2>&1 || true
+{{- end -}}

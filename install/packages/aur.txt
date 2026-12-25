@@ -1,0 +1,9 @@
+# Arch AUR packages, installed by install/pacman.sh through yay
+# One package per line, # starts a comment.
+
+git-flow-avh
+lazygit
+lazydocker
+visual-studio-code-bin
+google-chrome
+ttf-monaspace

@@ -1,0 +1,71 @@
+# Homebrew packages for macOS, installed by install/brew.sh (brew bundle).
+# Add or remove a line here, then run: brew bundle --file=install/Brewfile
+
+# Essential CLI tools
+brew "git"
+brew "zsh"
+brew "tmux"
+brew "neovim"
+brew "curl"
+brew "wget"
+brew "tree"
+brew "htop"
+brew "jq"
+brew "chezmoi"
+
+# Search and text processing
+brew "the_silver_searcher"
+brew "ripgrep"
+brew "ack"
+brew "fzf"
+brew "fd"
+brew "bat"
+
+# Development tools
+brew "universal-ctags"
+# git-flow-avh no longer exists in Homebrew (brew info fails), disabled
+# brew "git-flow-avh"
+brew "lazygit"
+brew "gh"
+brew "diff-so-fancy"
+
+# Language tools
+brew "php"
+brew "node"
+brew "python3"
+brew "cmake"
+brew "ninja"
+
+# System tools
+brew "zoxide"
+brew "highlight"
+brew "markdown"
+
+# Compression and utilities
+brew "unzip"
+brew "brotli"
+
+# Optional tools
+brew "yarn"
+brew "nvm"
+brew "lazydocker"
+brew "toilet"
+brew "reattach-to-user-namespace"
+
+# Databases and containers (formerly install/dev.sh)
+brew "docker"
+brew "docker-compose"
+brew "postgresql"
+brew "mysql"
+brew "redis"
+
+# Fonts (the other fonts are downloaded by install/fonts.sh)
+cask "font-symbols-only-nerd-font"
+cask "font-jetbrains-mono"
+cask "font-fira-code"
+cask "font-monaspace"
+
+# GUI applications
+cask "docker"
+cask "1password-cli"
+cask "sublime-merge"

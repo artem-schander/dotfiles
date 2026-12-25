@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+# ~/.claude/settings.json stays a real file: Claude Code rewrites it and machine-local keys (permissions,
+# plugins, MCP servers, ...) must stay local. chezmoi pipes the current file in on stdin and writes what this
+# script prints.
+#
+#   * Every top-level key of the shared file (claude/settings.json) is set onto it (shared wins); object keys
+#     such as enabledPlugins are merged per entry, so plugins only this machine has stay enabled. `hooks` is
+#     merged per event:
+#       1. the shared hook entries,
+#       2. then the private ones (~/.dotfiles-private/claude/settings.json, may be missing),
+#       3. then every LOCAL entry whose hook files exist and are not managed by the dotfiles, e.g. a hook
+#          another tool registered on this machine. Local entries that point at a dotfiles hook (an old name,
+#          a duplicate) or at a missing file are dropped: a missing hook file blocks every tool use.
+#   * All other local keys are kept.
+import json
+import os
+import re
+import sys
+
+HOME = "{{ .chezmoi.homeDir }}"
+SHARED = "{{ dir .chezmoi.sourceDir }}/claude/settings.json"
+PRIVATE = HOME + "/.dotfiles-private/claude/settings.json"
+MANAGED_ROOTS = (os.path.realpath(HOME + "/.dotfiles"), os.path.realpath(HOME + "/.dotfiles-private"))
+HOOK_FILE = re.compile(r"(?:\$HOME|~|" + re.escape(HOME) + r")/\.claude/hooks/([\w.-]+)")
+
+
+def load_text(text):
+    try:
+        data = json.loads(text)
+        return data if isinstance(data, dict) else {}
+    except ValueError:
+        return {}
+
+
+def load(path):
+    try:
+        with open(path) as handle:
+            return load_text(handle.read())
+    except OSError:
+        return {}
+
+
+def keep_local(entry):
+    """A local entry survives only if every hook file it runs exists and is not a dotfiles hook."""
+    names = HOOK_FILE.findall(json.dumps(entry))
+    if not names:
+        return True
+    for name in names:
+        path = os.path.join(HOME, ".claude", "hooks", name)
+        if not os.path.exists(path):
+            return False
+        if os.path.realpath(path).startswith(MANAGED_ROOTS):
+            return False
+    return True
+
+
+def append(target, event, entries):
+    bucket = target.setdefault(event, [])
+    bucket.extend(entry for entry in entries if entry not in bucket)
+
+
+local = load_text(sys.stdin.read())
+shared = load(SHARED) if os.path.exists(SHARED) else {}
+private = load(PRIVATE) if os.path.exists(PRIVATE) else {}
+
+merged = dict(local)
+for source in (shared, private):
+    for key, value in source.items():
+        if key == "hooks":
+            continue
+        if isinstance(value, dict) and isinstance(merged.get(key), dict):
+            # object keys (enabledPlugins, extraKnownMarketplaces, env, ...) merge per entry:
+            # the shared entries win, entries only this machine has stay
+            merged[key] = {**merged[key], **value}
+        else:
+            merged[key] = value
+
+hooks = {}
+for source in (shared.get("hooks") or {}, private.get("hooks") or {}):
+    for event, entries in source.items():
+        append(hooks, event, entries)
+for event, entries in (local.get("hooks") or {}).items():
+    append(hooks, event, [entry for entry in entries if keep_local(entry)])
+if hooks or "hooks" in local:
+    merged["hooks"] = hooks
+
+json.dump(merged, sys.stdout, indent=2)
+sys.stdout.write("\n")

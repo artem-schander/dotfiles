@@ -1,0 +1,7 @@
+{{- /* Private companion repo. Cloned only when absent, never touched when present (it has its own workflow).
+       Skipped in CI and wherever DOTFILES_SKIP_PRIVATE is set (no access to it). */ -}}
+{{- if and (not (env "CI")) (not (env "DOTFILES_SKIP_PRIVATE")) (not (stat (joinPath .chezmoi.homeDir ".dotfiles-private"))) }}
+[".dotfiles-private"]
+    type = "git-repo"
+    url = "git@github.com:artem-schander/dotfiles-private.git"
+{{- end }}

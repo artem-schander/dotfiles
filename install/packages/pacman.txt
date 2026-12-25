@@ -1,0 +1,86 @@
+# Arch/Manjaro packages, installed by install/pacman.sh
+# One package per line, # starts a comment.
+
+# Essential
+base-devel
+git
+curl
+wget
+unzip
+zip
+zsh
+tmux
+neovim
+tree
+htop
+jq
+
+# Build tools
+gcc
+cmake
+ninja
+make
+
+# Text processing and search
+the_silver_searcher
+ripgrep
+ack
+fd
+bat
+fzf
+
+# Development tools
+universal-ctags
+python
+python-pip
+nodejs
+npm
+yarn
+php
+
+# Databases (formerly install/dev.sh)
+postgresql
+mysql
+redis
+sqlite
+
+# System tools
+xclip
+xsel
+highlight
+tree-sitter-cli
+
+# Network tools
+net-tools
+
+# Additional utilities
+neofetch
+zoxide
+
+# Desktop environment tools
+i3-wm
+polybar
+rofi
+picom
+feh
+arandr
+redshift
+blueman
+
+# Terminal and utilities
+kitty
+ranger
+
+# Media and graphics
+python-pillow
+
+# System utilities
+brightnessctl
+numlockx
+unclutter
+xarchiver
+
+# Containers
+docker
+docker-compose
+chezmoi

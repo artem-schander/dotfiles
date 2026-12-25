@@ -5,7 +5,6 @@
 [github]
 	user = artem-schander
 [init]
-    templatedir = ~/.dotfiles/git/templates
 	defaultBranch = master
 [alias]
     # list all aliases
@@ -137,6 +136,9 @@
     excludesfile = ~/.gitignore_global
     pager = less -FXRS -x2
     editor = nvim
+    # one dispatcher for every repository (replaces init.templatedir, which only reached new clones);
+    # it runs git/hooks/*.<type> and the repository's own .git/hooks/<type>
+    hooksPath = ~/.dotfiles/git/templates/hooks
     whitespace = cr-at-eol
 [rerere]
 	enabled = true

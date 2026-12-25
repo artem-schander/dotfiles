@@ -17,81 +17,16 @@ aur_package_installed() {
 echo "Updating system packages..."
 sudo pacman -Syu --noconfirm
 
-# Essential packages
-essential_packages=(
-    base-devel
-    git
-    curl
-    wget
-    unzip
-    zip
-    zsh
-    tmux
-    neovim
-    tree
-    htop
-    jq
-)
-
-echo "Installing essential packages..."
-for package in "${essential_packages[@]}"; do
-    if ! package_installed "$package"; then
-        echo "Installing $package..."
-        sudo pacman -S "$package" --noconfirm
-    else
-        echo "$package already installed, skipping..."
-    fi
-done
-
-# Development packages
-dev_packages=(
-    # Build tools
-    gcc
-    cmake
-    ninja
-    make
-    
-    # Text processing and search
-    the_silver_searcher
-    ripgrep
-    ack
-    fd
-    bat
-    fzf
-    
-    # Development tools
-    universal-ctags
-    python
-    python-pip
-    nodejs
-    npm
-    yarn
-    php
-    
-    # System tools
-    xclip
-    xsel
-    highlight
-    tree-sitter-cli
-    
-    # Network tools
-    net-tools
-    curl
-    
-    # Additional utilities
-    neofetch
-    zoxide
-)
-
-echo "Installing development packages..."
-for package in "${dev_packages[@]}"; do
+# Packages come from install/packages/pacman.txt
+echo "Installing packages..."
+while read -r package <&3; do
     if ! package_installed "$package"; then
         echo "Installing $package..."
         sudo pacman -S "$package" --noconfirm || echo "Warning: Failed to install $package"
     else
         echo "$package already installed, skipping..."
     fi
-done
+done 3< <(grep -vE '^\s*(#|$)' "$HOME/.dotfiles/install/packages/pacman.txt")
 
 # Install yay (AUR helper) if not present
 if ! command -v yay >/dev/null 2>&1; then
@@ -108,64 +43,15 @@ fi
 if command -v yay >/dev/null 2>&1; then
     echo "Installing AUR packages..."
     
-    aur_packages=(
-        git-flow-avh
-        lazygit
-        lazydocker
-        visual-studio-code-bin
-        google-chrome
-        ttf-monaspace
-    )
-    
-    for package in "${aur_packages[@]}"; do
+    while read -r package <&3; do
         if ! aur_package_installed "$package"; then
             echo "Installing $package from AUR..."
             yay -S "$package" --noconfirm || echo "Warning: Failed to install $package"
         else
             echo "$package already installed, skipping..."
         fi
-    done
+    done 3< <(grep -vE '^\s*(#|$)' "$HOME/.dotfiles/install/packages/aur.txt")
 fi
-
-# Optional packages for desktop environment
-optional_packages=(
-    # Desktop environment tools
-    i3-wm
-    polybar
-    rofi
-    picom
-    feh
-    arandr
-    redshift
-    blueman
-    
-    # Terminal and utilities
-    kitty
-    ranger
-    
-    # Media and graphics
-    python-pillow
-    
-    # System utilities
-    brightnessctl
-    numlockx
-    unclutter
-    xarchiver
-    
-    # Development
-    docker
-    docker-compose
-)
-
-echo "Installing optional packages (desktop environment)..."
-for package in "${optional_packages[@]}"; do
-    if ! package_installed "$package"; then
-        echo "Installing $package..."
-        sudo pacman -S "$package" --noconfirm || echo "Warning: Failed to install $package"
-    else
-        echo "$package already installed, skipping..."
-    fi
-done
 
 # Setup services
 echo "Setting up services..."

@@ -36,101 +36,16 @@ echo "Skipping lazygit on Ubuntu (install it from its GitHub release if needed).
 # Update after adding repositories
 sudo apt update
 
-# Essential packages
-echo "Installing essential packages..."
-essential_packages=(
-    software-properties-common
-    build-essential
-    libssl-dev
-    apt-transport-https
-    ca-certificates
-    curl
-    wget
-    git
-    unzip
-    zip
-)
-
-for package in "${essential_packages[@]}"; do
-    if ! package_installed "$package"; then
-        echo "Installing $package..."
-        sudo apt install -y "$package"
-    else
-        echo "$package already installed, skipping..."
-    fi
-done
-
-# Development tools
-echo "Installing development tools..."
-dev_packages=(
-    python3
-    python3-pip
-    nodejs
-    npm
-    php
-    php-cli
-    php-mbstring
-    php-curl
-    php-xml
-    neovim
-    tmux
-    zsh
-    ripgrep
-    fd-find
-    tree
-    htop
-    silversearcher-ag
-    ack
-    universal-ctags
-    git-flow
-    highlight
-    yarn
-    jq
-    cmake
-    ninja-build
-    gettext
-    libtool
-    libtool-bin
-    autoconf
-    automake
-    pkg-config
-    unzip
-    curl
-    doxygen
-)
-
-for package in "${dev_packages[@]}"; do
-    if ! package_installed "$package"; then
-        echo "Installing $package..."
-        sudo apt install -y "$package" || echo "Warning: Failed to install $package"
-    else
-        echo "$package already installed, skipping..."
-    fi
-done
-
-# Optional packages (UI and additional tools)
-echo "Installing additional tools..."
-additional_packages=(
-    flatpak
-    gnome-software-plugin-flatpak
-    xclip
-    xsel
-    net-tools
-    neofetch
-    fzf
-    bat
-    docker-ce
-    docker-compose
-)
-
-for package in "${additional_packages[@]}"; do
+# Packages come from install/packages/apt.txt
+echo "Installing packages..."
+while read -r package <&3; do
     if ! package_installed "$package"; then
         echo "Installing $package..."
         sudo apt install -y "$package" || echo "Warning: Failed to install $package (may not be available)"
     else
         echo "$package already installed, skipping..."
     fi
-done
+done 3< <(grep -vE '^\s*(#|$)' "$HOME/.dotfiles/install/packages/apt.txt")
 
 # Setup Docker if installed
 if package_installed docker-ce; then
