@@ -86,7 +86,8 @@ fi
 # Install Node.js packages globally
 if command -v npm >/dev/null 2>&1; then
     echo "Installing global Node.js packages..."
-    npm install -g yarn neovim
+    # yarn comes from packages/pacman.txt; the global npm root (/usr/lib/node_modules) belongs to root
+    sudo npm install -g neovim
 fi
 
 echo -e "\n${GREEN}Pacman/Yay package installation completed!${NORMAL}"
