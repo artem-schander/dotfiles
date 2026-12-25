@@ -412,6 +412,10 @@ set-window-option -g automatic-rename off
 
 # enable mouse support for switching panes/windows
 setw -g mouse on
+
+# pass clickable links (OSC 8) and kitty images (icat) from programs through to the terminal
+set -as terminal-features ',xterm-kitty:hyperlinks'
+set -g allow-passthrough on
 # set-option -g -q mouse on
 
 bind -T root WheelUpPane if-shell -F -t = "#{alternate_on}" "select-pane -t =; send-keys -M" "select-pane -t =; copy-mode -e; send-keys -M"

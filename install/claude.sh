@@ -35,6 +35,11 @@ linkInto () {
 
 linkInto "$DOTCLAUDE/CLAUDE.md" "$TARGET/CLAUDE.md"
 linkInto "$DOTCLAUDE/statusline-command.sh" "$TARGET/statusline-command.sh"
+mkdir -p "$TARGET/skills"
+for skill in "$DOTCLAUDE"/skills/*; do
+    [ -d "$skill" ] || continue
+    linkInto "$skill" "$TARGET/skills/$(basename "$skill")"
+done
 for hook in "$DOTCLAUDE"/hooks/*; do
     [ -e "$hook" ] || continue
     chmod +x "$hook"

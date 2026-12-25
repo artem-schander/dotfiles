@@ -22,5 +22,8 @@ tags.*
 tags
 git/hooks/secrets.local.patterns
 
+# personal settings and API keys, linked to ~/.localrc (README: Personal Configurations)
+zsh/localrc.symlink
+
 # lazygit runtime state
 config/lazygit/state.yml

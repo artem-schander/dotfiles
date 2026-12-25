@@ -23,7 +23,7 @@
     }
   },
   "alwaysThinkingEnabled": true,
-  "effortLevel": "high",
+  "effortLevel": "medium",
   "tui": "fullscreen",
   "editorMode": "normal",
   "remoteControlAtStartup": true,

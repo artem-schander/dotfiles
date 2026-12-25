@@ -1,67 +1,31 @@
-# ⚡ Modern Dotfiles
+# dotfiles
 
-> A comprehensive, cross-platform dotfiles configuration featuring AstroNvim, Zsh with Oh My Zsh, and a complete development environment setup.
+My development environment for macOS, Ubuntu and Arch Linux: kitty, tmux, zsh with Oh My Zsh and Spaceship, AstroNvim, i3 on Linux, and an installer that sets all of it up on a fresh machine.
 
-[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Ubuntu%20%7C%20Arch-blue.svg)](https://github.com/Artem-Schander/dotfiles)
-[![Shell](https://img.shields.io/badge/shell-zsh-green.svg)](https://www.zsh.org/)
-[![Editor](https://img.shields.io/badge/editor-neovim-brightgreen.svg)](https://neovim.io/)
-[![Maintenance](https://img.shields.io/badge/maintained-yes-green.svg)](https://github.com/Artem-Schander/dotfiles/graphs/commit-activity)
+## Contents
 
-## 📋 Table of Contents
+- [Screenshots](#screenshots)
+- [Install](#install)
+- [What gets installed](#what-gets-installed)
+- [Repository layout](#repository-layout)
+- [How the configuration is linked](#how-the-configuration-is-linked)
+- [Tools and where their config lives](#tools-and-where-their-config-lives)
+- [Daily use](#daily-use)
+- [Customising](#customising)
+- [Troubleshooting](#troubleshooting)
+- [Acknowledgements](#acknowledgements)
 
-- [🎯 Overview](#-overview)
-- [📱 Screenshots](#-screenshots)
-- [🚀 Quick Installation](#-quick-installation)
-- [💻 Supported Platforms](#-supported-platforms)
-- [✨ Features](#-features)
-- [🔧 Configuration Details](#-configuration-details)
-- [🛠️ Tools and Applications](#️-tools-and-applications)
-- [📖 Usage](#-usage)
-- [🐛 Troubleshooting](#-troubleshooting)
-- [🤝 Contributing](#-contributing)
+## Screenshots
 
+AstroNvim with Neo-tree and a git log pane, inside tmux, in kitty with Tokyo Night Storm and Monaspace Krypton:
 
-## 🎯 Overview
+![AstroNvim with Neo-tree and a git log pane inside tmux](resources/screenshots/editor.png)
 
-This dotfiles repository provides a modern, feature-rich development environment that works seamlessly across macOS, Ubuntu, and Arch Linux. Built with automation and ease of use in mind, it delivers a consistent and powerful workflow for developers.
+fzf-lua finding files across the repository:
 
-### 🎨 Philosophy
+![fzf-lua file finder in AstroNvim](resources/screenshots/finder.png)
 
-- **Cross-platform compatibility** - Works on macOS, Ubuntu, and Arch Linux
-- **Modern tooling** - Latest versions of development tools and applications
-- **Intelligent automation** - Smart installation with error handling and backups
-- **Minimal configuration** - Sensible defaults with easy customization
-- **Performance focused** - Optimized configurations for speed and efficiency
-
-### 🎯 Target Audience
-
-Perfect for developers who want:
-- A consistent development environment across different machines
-- Modern terminal and editor experience
-- Automated setup and configuration management
-- Professional-grade development tools
-
-## 📱 Screenshots
-
-<!-- TODO: Add screenshot of overall desktop/terminal setup here -->
-*Main terminal environment with AstroNvim, tmux, and zsh with Spaceship prompt*
-
-<!-- TODO: Add screenshot of AstroNvim editor interface here -->
-*AstroNvim with LSP integration, file explorer, and modern interface*
-
-<!-- TODO: Add screenshot of tmux session with multiple panes here -->
-*tmux configuration with multiple panes and custom status bar*
-
-<!-- TODO: Add screenshot of i3 window manager setup (Linux) here -->
-*i3 window manager with polybar, rofi, and custom theming*
-
-<!-- TODO: Add screenshot of terminal with development workflow here -->
-*Development workflow showing git integration and CLI tools*
-
-<!-- TODO: Add screenshot of font ligatures and terminal aesthetics here -->
-*Font ligatures and terminal aesthetics with Nerd Fonts*
-
-## 🚀 Quick Installation
+## Install
 
 ```bash
 git clone https://github.com/Artem-Schander/dotfiles.git ~/.dotfiles
@@ -69,378 +33,287 @@ cd ~/.dotfiles
 ./install.sh
 ```
 
-The installer will automatically:
-- 🔍 Detect your operating system
-- 📦 Install platform-specific packages and dependencies
-- ⚙️ Set up AstroNvim with proper configuration
-- 🐚 Configure zsh with Oh My Zsh and Spaceship prompt
-- 🔧 Install essential development tools and fonts
-- 🔗 Create necessary symlinks with backup of existing files
+The same installer runs on every supported system. It detects which one it is on and uses its package manager:
 
-<!-- TODO: Add screenshot of installation process here -->
+| Platform | Package manager |
+|---|---|
+| macOS | Homebrew |
+| Ubuntu and Debian | APT |
+| Arch Linux and Manjaro | pacman, yay for AUR packages |
 
-## 💻 Supported Platforms
+Then it runs these steps in order and stops with a message if one fails:
 
-| Platform | Package Manager | Status | Notes |
-|----------|----------------|--------|-------|
-| 🍎 **macOS** | Homebrew | ✅ Full Support | Intel & Apple Silicon |
-| 🐧 **Ubuntu/Debian** | APT | ✅ Full Support | 18.04+ and derivatives |
-| 🏔️ **Arch Linux/Manjaro** | Pacman/Yay | ✅ Full Support | Including AUR packages |
+1. **System packages** through that package manager (`install/brew.sh` plus the macOS defaults in `install/osx.sh`, `install/apt.sh` or `install/pacman.sh`). Linux also gets zram memory compression (`install/zram.sh`).
+2. **Git** configuration and the repository's submodules.
+3. **Oh My Zsh** with the Spaceship prompt.
+4. **Symlinks** for every config file (see [How the configuration is linked](#how-the-configuration-is-linked)).
+5. **Neovim**, **tmux** with its plugin manager, **development tools**, **Composer**, **nvm** and the **Claude Code** config.
+6. **Fonts** and the font configuration. Linux also gets a dark GTK theme, Matcha-dark-azul (`install/theme.sh`).
+7. zsh becomes the login shell if it is not already.
 
-## ✨ Features
+Each step is its own script in `install/` and can be run alone, for example `source install/link.sh` to recreate the symlinks.
 
-### 🚀 Intelligent Multi-Platform Installation
-- **Automatic OS detection** with platform-specific optimizations
-- **Smart package management** using native package managers
-- **Comprehensive error handling** with detailed feedback
-- **Backup creation** for existing configurations
-- **Dependency resolution** with duplicate checking
+## What gets installed
 
-### 🖥️ Modern Development Environment
+### Shell and terminal
 
-#### 📝 **AstroNvim** - Next-generation Neovim
-- 🧠 **LSP Integration** - Built-in Language Server Protocol support
-- 🌳 **Treesitter** - Advanced syntax highlighting and code analysis  
-- ⚡ **Lazy Loading** - Fast startup with Lazy.nvim plugin manager
-- 🎨 **Modern UI** - Beautiful interface with telescope, which-key, and more
-- 🔧 **Zero Configuration** - Works out of the box with sensible defaults
+- **zsh** with **Oh My Zsh** (kept in the repository under `zsh/.oh-my-zsh`) and the **Spaceship** prompt.
+- Oh My Zsh plugins: git, git-flow, macos, common-aliases, zoxide, httpie, history, tmux, fzf, zsh-fzf-history-search.
+- **tmux** with **tpm** as plugin manager.
+- **kitty** is configured here (`config/kitty/`) but installed separately; on Linux `install/kitty.sh` does it.
 
-#### 🐚 **Enhanced Shell Experience**
-- **Zsh** with Oh My Zsh framework
-- **Spaceship Prompt** with git integration and status indicators
-- **Smart autocompletion** and syntax highlighting
-- **Custom aliases** and functions for productivity
+### Editor
 
-#### 🖼️ **Terminal Multiplexing**
-- **tmux** with custom configuration adapted from [gpakosz/.tmux](https://github.com/gpakosz/.tmux)
-- **Powerline status bar** with time, date, and session info
-- **Mouse support** and intuitive key bindings
-- **Session management** for project organization
+- **Neovim** with **AstroNvim 6**.
+- Community packs for Blade, Vue, Python (basedpyright and ruff) and Markdown preview, plus colour schemes (Tokyo Night, Catppuccin, Kanagawa, Rose Pine and others).
+- Testing and debugging with Neotest (PHPUnit, Pest, Jest) and nvim-dap; AI completion with Copilot and minuet.
 
-#### 🎨 **Window Management** (Linux)
-- **i3** tiling window manager configuration
-- **Polybar** status bar with custom modules
-- **Rofi** application launcher and dmenu replacement
-- **Custom key bindings** and workspace management
+### Command line tools (macOS list, the Linux installers install their equivalents)
 
-### 🛠️ Development Tools
-- **Git** with enhanced configuration and aliases
-- **Node.js** with npm/yarn support and version management
-- **Python** development environment with pip
-- **Essential CLI tools** (ripgrep, fd, fzf, bat, tree, htop)
-- **Docker** and containerization tools
-- **Platform-specific databases** (PostgreSQL, MySQL, Redis)
+git, curl, wget, tree, htop, jq, ripgrep, ack, fzf, fd, bat, universal-ctags, git-flow, lazygit, lazydocker, hub, diff-so-fancy, zoxide, highlight, unzip, brotli, Sublime Merge.
 
-### 🔤 **Premium Fonts**
-- **Nerd Fonts** with icon and powerline support
-- **JetBrains Mono** - Modern font with excellent ligatures
-- **Fira Code** - Popular programming font with extensive ligature support  
-- **Hasklig** - Fira Code variant optimized for functional languages
-- **Victor Mono** - Cursive italic programming font
-- **Monaspace** - GitHub Next's font family for code (Neon, Argon, Xenon, Radon, Krypton)
+### Languages and services
 
-## 🔧 Configuration Details
+- PHP with Composer, Node.js with nvm and yarn, Python 3, cmake and ninja.
+- Docker and docker-compose.
+- PostgreSQL, MySQL, Redis (and SQLite on Ubuntu), installed by `install/dev.sh`.
 
-### 📂 Repository Structure
+### Fonts
+
+| Font | Used for | Source |
+|---|---|---|
+| Monaspace (Krypton, Radon) | kitty: regular text Krypton, italics Radon | Homebrew or the system package manager, else the GitHub release, else a clone of the repository |
+| JetBrains Mono Nerd Font | general | Nerd Fonts release |
+| Fira Code Nerd Font | general | Nerd Fonts release |
+| Hasklig Nerd Font | general | Nerd Fonts release |
+| Victor Mono | cursive italics | direct download |
+| Nerd Font symbols | icons in Neovim and the prompt | Homebrew |
+
+Fonts go to `~/Library/Fonts` on macOS and `~/.local/share/fonts` on Linux. Fonts kept in `resources/fonts/` are copied as well.
+
+### Linux desktop
+
+**i3** as window manager with **polybar** as status bar and **rofi** as launcher, plus configs for compton, conky, dmenu, redshift and ranger.
+
+## Repository layout
 
 ```
 ~/.dotfiles/
-├── 🗂️ config/              # Application configurations
-│   ├── nvim/               # AstroNvim configuration
-│   ├── alacritty/          # Alacritty terminal config
-│   ├── i3/                 # i3 window manager config
-│   ├── polybar/            # Polybar status bar config
-│   └── ...
-├── 🔧 install/             # Installation scripts
-├── 🐚 zsh/                 # Zsh configuration and themes
-├── 🖥️ tmux/               # tmux configuration
-├── 📦 bin/                 # Custom scripts and utilities
-├── ⚙️ git/                 # Git configuration
-└── 📄 *.symlink            # Files to be symlinked to $HOME
+├── install.sh          the installer
+├── install/            one script per installation step
+├── config/             linked into ~/.config (kitty, nvim, i3, polybar, rofi, lazygit, bat …)
+├── zsh/                zshrc, Oh My Zsh, settings, aliases, functions
+├── tmux/               tmux.conf and tmux.conf.local
+├── git/                gitconfig, global gitignore, hook templates
+├── claude/             Claude Code: global instructions, hooks, statusline, skills
+├── bin/                small scripts, on the PATH
+├── applescripts/       macOS automation
+└── resources/          fonts, themes, screenshots
 ```
 
-### 🔗 Symlink Management
+## How the configuration is linked
 
-The dotfiles use two approaches for configuration management:
+`install/link.sh` creates two kinds of links:
 
-1. **`.symlink` files** - Automatically symlinked to `$HOME`
+1. Every file named `*.symlink` (up to three folders deep) is linked into your home folder without the suffix, with a leading dot:
    ```
-   gitconfig.symlink → ~/.gitconfig
-   zshrc.symlink → ~/.zshrc
+   zsh/zshrc.symlink          → ~/.zshrc
+   tmux/tmux.conf.symlink     → ~/.tmux.conf
+   git/gitconfig.symlink      → ~/.gitconfig
    ```
-
-2. **`config/` directory** - Symlinked to `~/.config/`
+2. Every folder in `config/` is linked into `~/.config`:
    ```
-   config/nvim/ → ~/.config/nvim/
-   config/alacritty/ → ~/.config/alacritty/
+   config/nvim/   → ~/.config/nvim
+   config/kitty/  → ~/.config/kitty
    ```
+   `config/fontconfig` is the exception; `install/fontconfig.sh` links its files one by one, because the system writes into that folder too.
 
-### ⚙️ AstroNvim Configuration
+If a real file or folder is already where a link should go, it is moved to `<name>.bak` next to it. An existing `.bak` is overwritten. Existing links are left alone.
 
-| Component | Location | Description |
-|-----------|----------|-------------|
-| 🏠 Main Config | `config/nvim/init.lua` | Entry point and core settings |
-| 👤 User Settings | `config/nvim/lua/user/` | Personal customizations |
-| 🔌 Plugin Configs | `config/nvim/lua/plugins/` | Plugin configurations and overrides |
-| 📝 Snippets | `config/nvim/snippets/` | Custom code snippets |
+`install/claude.sh` links `claude/CLAUDE.md`, the hooks, the statusline script and the skills into `~/.claude`. `settings.json` is merged instead of linked: Claude Code rewrites that file and keeps machine-specific keys in it, which are preserved.
 
-## 🛠️ Tools and Applications
+## Tools and where their config lives
 
-### 🖥️ Terminal & Shell
-| Tool | Purpose | Configuration |
-|------|---------|---------------|
-| 🐚 **Zsh** | Modern shell with powerful features | `zsh/zshrc.symlink` |
-| 🎨 **Oh My Zsh** | Zsh framework with themes and plugins | Auto-installed |
-| 🚀 **Spaceship** | Minimalist, powerful prompt | Custom configuration |
-| 🖼️ **tmux** | Terminal multiplexer | `tmux/tmux.conf.symlink` |
+### Terminal and shell
 
-### 📝 Editor & Development
-| Tool | Purpose | Configuration |
-|------|---------|---------------|
-| ⚡ **AstroNvim** | Modern Neovim distribution | `config/nvim/` |
-| 🧠 **LSP** | Language server integration | Built into AstroNvim |
-| 🌳 **Treesitter** | Syntax highlighting | Built into AstroNvim |
-| 🔍 **Telescope** | Fuzzy finder | Built into AstroNvim |
+| Tool | Config | Notes |
+|---|---|---|
+| kitty | `config/kitty/kitty.conf` | Monaspace Krypton 10, Tokyo Night Storm, 80 % background opacity with blur |
+| zsh | `zsh/zshrc.symlink`, `zsh/settings/` | aliases, functions and per-tool settings in `zsh/settings/` |
+| Spaceship | `zsh/zshrc.symlink` | the prompt, with git status |
+| tmux | `tmux/tmux.conf.symlink`, `tmux/tmux.conf.local.symlink` | based on gpakosz/.tmux; customise the `.local` file |
 
-### 🖼️ Terminal Applications
-| Tool | Purpose | Configuration |
-|------|---------|---------------|
-| 🖥️ **Alacritty** | GPU-accelerated terminal | `config/alacritty/` |
-| 🐱 **Kitty** | Feature-rich terminal | `config/kitty/` |
+### Editor
 
-### 🏠 Window Management (Linux)
-| Tool | Purpose | Configuration |
-|------|---------|---------------|
-| 🖼️ **i3** | Tiling window manager | `config/i3/` |
-| 📊 **Polybar** | Status bar | `config/polybar/` |
-| 🚀 **Rofi** | Application launcher | `config/rofi/` |
+| Part | Config |
+|---|---|
+| AstroNvim setup and version | `config/nvim/lua/lazy_setup.lua` |
+| Community packs | `config/nvim/lua/community.lua` |
+| Plugin settings | `config/nvim/lua/plugins/` (completion, Neo-tree, fzf-lua, Treesitter, Mason, Neotest, AI …) |
+| Pinned plugin versions | `config/nvim/lazy-lock.json` |
 
-### 🛠️ CLI Tools
-| Tool | Purpose | Installation |
-|------|---------|-------------|
-| 🔍 **ripgrep** | Fast text search | Auto-installed |
-| 📁 **fd** | Fast file finder | Auto-installed |
-| 🔍 **fzf** | Fuzzy finder | Auto-installed |
-| 🦇 **bat** | Cat with syntax highlighting | Auto-installed |
-| 🌳 **tree** | Directory tree display | Auto-installed |
-| 📊 **htop** | Process monitor | Auto-installed |
+### Linux window management
 
-### 💻 Development Tools
-| Tool | Purpose | Installation |
-|------|---------|-------------|
-| 🐘 **PHP** | Server-side scripting language | Auto-installed |
-| 🎼 **Composer** | PHP dependency manager | Auto-installed |
-| 📦 **Node.js** | JavaScript runtime | Auto-installed |
-| 🧶 **npm/yarn** | Node.js package managers | Auto-installed |
-| 🐍 **Python** | Programming language | Auto-installed |
+| Tool | Config |
+|---|---|
+| i3 | `config/i3/` |
+| polybar | `config/polybar/` |
+| rofi | `config/rofi/` |
 
-### 🎨 Fonts & Theming
-| Font | Features | Installation Method |
-|------|----------|---------------------|
-| ⚡ **JetBrains Mono** | Ligatures, readability | Nerd Fonts release |
-| 🔥 **Fira Code** | Extensive ligatures | Nerd Fonts release |
-| λ **Hasklig** | Functional programming | Nerd Fonts release |
-| ✍️ **Victor Mono** | Cursive italics | Direct download |
-| 🚀 **Monaspace** | GitHub Next font family | Smart multi-method installation |
+### Scripts in `bin/`
 
-> **Note**: Monaspace fonts use an intelligent installation approach:
-> 1. **Package managers first** (Homebrew, pacman, apt) - most elegant
-> 2. **GitHub API** for latest releases - always up-to-date  
-> 3. **Repository clone** - most reliable fallback
-> 4. **Manual instructions** - comprehensive guidance if all else fails
+| Script | Does |
+|---|---|
+| `tm` | choose a tmux session to attach to, or start a new one |
+| `fh` | search the shell history with fzf and put the choice on the command line |
+| `extract` | unpack an archive of any common type |
+| `git-modified` | list tracked files with the date of their last commit |
+| `git-clc` | copy a branch's commit hash to the clipboard |
+| `git-kill` | delete branches locally and on every remote |
+| `dphpunit` | run PHPUnit inside a Docker container |
+| `battery`, `battery_indicator` | battery level for the shell and the tmux status bar |
+| `colortest`, `24-bit-color`, `fromhex` | check the terminal's colours, convert hex to the 256-colour index |
+| `login-shell` | start a login shell that can use the macOS clipboard inside tmux |
+| `killchrome` | end Chrome's renderer processes |
 
-## 📖 Usage
+## Daily use
 
-### 🚀 Getting Started
+After installing, open a new terminal or run `source ~/.zshrc`.
 
-After installation, restart your terminal or run:
+### tmux
+
+The prefix is `ctrl+b`; `ctrl+a` works as a second prefix.
+
+| Keys | Does |
+|---|---|
+| prefix `-` | split, new pane below |
+| prefix `_` | split, new pane beside |
+| prefix `h` `j` `k` `l` | move between panes (repeatable) |
+| prefix `H` `J` `K` `L` | resize the pane |
+| prefix `+` | maximise the pane, press again to restore |
+| prefix `<` / `>` | swap the pane with its neighbour |
+| `alt` + arrow keys | move between panes without the prefix |
+| `shift` + left / right | previous / next window |
+| prefix `ctrl+c` | new session |
+| prefix `r` | reload the config |
+| prefix `e` | edit `~/.tmux.conf.local` |
+
+The mouse is on: click to focus a pane, drag to resize, scroll to scroll back.
+
+### Neovim
+
+Leader is `space`, local leader is `,`. Searching goes through fzf-lua instead of AstroNvim's default Telescope (`config/nvim/lua/plugins/fzf.lua`); Telescope remains for the git commit lists.
+
+| Keys | Does |
+|---|---|
+| `space e` | toggle Neo-tree |
+| `space f f` | find files |
+| `space f w` | search text in all files |
+| `space f c` | search the word under the cursor |
+| `space f b` | open buffers |
+| `space g t` | git status |
+| `space g g` | lazygit |
+| `space t` | terminals |
+
+`space` alone shows all mappings with which-key.
+
+### zsh
+
+| Command | Does |
+|---|---|
+| `c <project>` | change to `~/Code/<project>` |
+| `..`, `...` | go up one or two folders |
+| `gst`, `gco`, `gp` … | git shortcuts from the Oh My Zsh git plugin |
+| `glog` | `git l`, the graph log from the git config |
+| `fh` | fzf over the shell history |
+
+### kitty
+
+- Clicking a link to an image, from any program and inside tmux too, shows the image full size over the window. Any key closes it (`config/kitty/open-actions.conf`).
+- Remote control is on for local programs only (`allow_remote_control socket-only`), so `kitten @` can open windows and overlays.
+- On i3, `config/kitty/solo_opacity.py` makes a window opaque when it is the only one on its workspace.
+
+## Customising
+
+### Personal settings and secrets
+
+Put machine-specific settings, API keys and private aliases into `~/.localrc`; `.zshrc` sources it and it is not part of the repository:
+
 ```bash
-source ~/.zshrc
+export GITHUB_TOKEN="…"
+alias work="cd ~/Code/company"
 ```
 
-### 🎯 Key Workflows
+`~/.private.zsh` is sourced as well.
 
-#### 📝 **AstroNvim Usage**
+### zsh
+
+Add a `.zsh` file to `zsh/settings/`; every file there is sourced. Functions go into `zsh/settings/functions/`, one file per function, and are autoloaded.
+
+### Neovim
+
+Change plugin settings in `config/nvim/lua/plugins/`, add community packs in `config/nvim/lua/community.lua`.
+
+### tmux
+
+Make changes in `tmux/tmux.conf.local.symlink` (prefix `e` opens it), not in `tmux.conf.symlink`.
+
+## Troubleshooting
+
+### The installer stops
+
+It prints which step failed. Fix the cause and run `./install.sh` again; the steps skip what is already installed. Or run only the failed step, for example `source install/fonts.sh`.
+
+### Icons or ligatures look wrong
+
 ```bash
-# Launch Neovim
-nvim
-
-# Key bindings (Leader key: Space)
-<Leader>e          # Toggle file explorer
-<Leader>ff         # Find files
-<Leader>fg         # Search in files  
-<Leader>gg         # Lazygit
-<Leader>t          # Terminal management
-```
-
-<!-- TODO: Add screenshot of AstroNvim key bindings help here -->
-
-#### 🖼️ **tmux Usage**
-```bash
-# Start new session
-tmux new-session -s project-name
-
-# Key bindings (Prefix: Ctrl+a)
-prefix + |         # Split horizontally
-prefix + -         # Split vertically
-prefix + h/j/k/l   # Navigate panes
-prefix + I         # Install plugins
-```
-
-#### 🐚 **Zsh Features**
-```bash
-# Quick navigation
-c <project>        # Jump to code directory
-..                 # Go up one directory
-...                # Go up two directories
-
-# Git aliases
-gst                # git status
-gco                # git checkout
-glog               # git log --oneline --graph
-```
-
-### 🎨 **Customization**
-
-#### ✏️ **Personal Configurations**
-Create a `~/.localrc` file for personal settings:
-```bash
-# API keys, personal aliases, etc.
-export GITHUB_TOKEN="your-token-here"
-alias mycommand="echo 'Hello World'"
-```
-
-#### 🔧 **AstroNvim Customization**
-Edit user configurations:
-```bash
-nvim ~/.config/nvim/lua/user/init.lua
-```
-
-#### 🐚 **Zsh Customization**
-Add custom configurations to `zsh/settings/` directory.
-
-## 🐛 Troubleshooting
-
-### ❗ Common Issues
-
-#### 🔐 **Permission Errors**
-```bash
-# Ensure you have sudo access
-sudo -v
-
-# Fix zsh permissions
-sudo chown -R $(whoami) ~/.oh-my-zsh
-```
-
-#### 🌐 **Network Issues**
-- Ensure internet connectivity for package downloads
-- Check firewall settings if downloads fail
-- Use VPN if behind corporate firewall
-
-#### 🖥️ **Platform Detection Issues**
-```bash
-# Manually check OS detection
-cat /etc/os-release  # Linux
-uname -a            # macOS
-```
-
-#### 🔤 **Font Issues**
-```bash
-# Linux - Refresh font cache
+# Linux: refresh the font cache
 fc-cache -fv
 
-# Verify fonts are installed
-fc-list | grep -i "jetbrains\|fira\|hasklig\|monaspace"
+# check that the fonts are there
+fc-list | grep -iE "jetbrains|fira|hasklig|monaspace"
 ```
 
-#### 🐚 **Shell Issues**
-```bash
-# Manually change default shell
-chsh -s $(which zsh)
+Then restart the terminal. kitty expects Monaspace Krypton and Radon.
 
-# Verify zsh installation
-which zsh
-zsh --version
+### zsh is not the default shell
+
+```bash
+chsh -s "$(which zsh)"
 ```
 
-### 🔧 **Manual Recovery**
+### Get back a file that was replaced
 
-#### 📂 **Restore Backups**
+The installer moved it to `<name>.bak` next to the link, for example:
+
 ```bash
-# Backups are stored in ~/dotfiles-backup
-ls ~/dotfiles-backup
-cp ~/dotfiles-backup/.zshrc ~/.zshrc
+rm ~/.zshrc
+mv ~/.zshrc.bak ~/.zshrc
 ```
 
-#### 🔗 **Fix Symlinks**
+### Recreate the symlinks
+
 ```bash
-# Re-run symlink creation
 cd ~/.dotfiles
-./install/link.sh
+source install/link.sh
 ```
 
-#### ⚡ **Reset AstroNvim**
+### Reset Neovim
+
 ```bash
-# Remove AstroNvim data and cache
-rm -rf ~/.local/share/nvim
-rm -rf ~/.cache/nvim
-nvim  # Will reinstall plugins
+rm -rf ~/.local/share/nvim ~/.local/state/nvim ~/.cache/nvim
+nvim   # installs the plugins again
 ```
 
-### 🆘 **Getting Help**
+### Notes
 
-1. **Check installation logs** - Look for error messages during installation
-2. **Verify dependencies** - Ensure all required packages are installed
-3. **Test individual components** - Test each tool separately
-4. **Create an issue** - If problems persist, create a GitHub issue with:
-   - Operating system and version
-   - Error messages
-   - Steps to reproduce
+- `config/alacritty/` holds an older Alacritty config; Alacritty is not installed any more.
+- Some scripts in `install/` are not called by `install.sh` and are meant to be run by hand: `i3-gaps.sh`, `polybar.sh`, `rofi.sh`, `kitty.sh`, `nginx.sh`, `neo.sh`, `backup.sh`.
 
-## 🤝 Contributing
+## Acknowledgements
 
-We welcome contributions! Here's how you can help:
-
-### 🐛 **Bug Reports**
-- Use the issue tracker to report bugs
-- Include system information and error messages
-- Provide steps to reproduce the issue
-
-### ✨ **Feature Requests**
-- Suggest new tools or configurations
-- Explain the use case and benefits
-- Consider cross-platform compatibility
-
-### 🔧 **Pull Requests**
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature-name`
-3. Make your changes
-4. Test across platforms if possible
-5. Submit a pull request with a clear description
-
-### 📝 **Coding Standards**
-- **Shell scripts**: Follow bash best practices, use `shellcheck`
-- **Configuration files**: Maintain consistent formatting
-- **Documentation**: Update README for new features
-- **Testing**: Test on multiple platforms when possible
-
-### 📁 **Adding New Configurations**
-1. **For new symlinks**: Add `*.symlink` files to appropriate directories
-2. **For XDG configs**: Add to `config/` directory
-3. **For installation**: Add platform-specific install scripts
-4. **For documentation**: Update this README with new tools
-
-## 🙏 **Acknowledgments**
-
-- [AstroNvim](https://github.com/AstroNvim/AstroNvim) - Modern Neovim distribution
-- [Oh My Zsh](https://github.com/robbyrussell/oh-my-zsh) - Zsh framework
-- [gpakosz/.tmux](https://github.com/gpakosz/.tmux) - tmux configuration inspiration
-- [Spaceship Prompt](https://github.com/spaceship-prompt/spaceship-prompt) - Zsh prompt theme
-
----
-
-<div align="center">
-
-**⭐ If you found this helpful, please consider giving it a star! ⭐**
-
-</div>
+- [AstroNvim](https://github.com/AstroNvim/AstroNvim), the Neovim distribution
+- [Oh My Zsh](https://github.com/ohmyzsh/ohmyzsh), the zsh framework
+- [Spaceship](https://github.com/spaceship-prompt/spaceship-prompt), the prompt
+- [gpakosz/.tmux](https://github.com/gpakosz/.tmux), the base of the tmux config
+- [Monaspace](https://github.com/githubnext/monaspace) and [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts)

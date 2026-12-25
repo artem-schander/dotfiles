@@ -20,10 +20,11 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     # A deleted ref publishes nothing.
     case "$local_sha" in *[!0]*) ;; *) continue ;; esac
 
+    # Everything not yet on any ref of this remote (of any remote when a repository's own pre-push
+    # calls this hook without the remote name). A moving branch adds its old tip: master fast-forwarded
+    # onto develop publishes nothing that develop had not published already.
     case "$remote_sha" in
-        *[!0]*) range="$remote_sha..$local_sha" ;;
-        # A new branch: everything not yet on any ref of this remote (of any remote when a
-        # repository's own pre-push calls this hook without the remote name).
+        *[!0]*) range="$local_sha --not $remote_sha --remotes${remote_name:+=$remote_name}" ;;
         *) range="$local_sha --not --remotes${remote_name:+=$remote_name}" ;;
     esac
 

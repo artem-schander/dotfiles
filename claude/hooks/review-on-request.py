@@ -19,12 +19,20 @@ REVIEW_REQUEST = re.compile(
 )
 
 INSTRUCTION = (
-    "The user asked for a code review. Run BOTH passes, in this order, and do "
-    "not substitute one for the other:\n"
+    "The user asked for a code review. First invoke the skill "
+    "cityoffer-review:review (the team's review standard, "
+    "ai-agent-plugins/claude/cityoffer-review-skill) and follow it in full: "
+    "intent and scope first, passes, severity "
+    "Blocker/Major/Minor, evidence gate, report format. The project's own "
+    "CLAUDE.md/AGENTS.md rules apply on top of it and win where more specific.\n"
+    "Then run BOTH passes as input to that review, in this order, and do not "
+    "substitute one for the other:\n"
     "  1. /code-review  — correctness, reuse, efficiency.\n"
     "  2. ponytail-review — over-engineering: what to delete, speculative "
     "abstraction, reinvented stdlib.\n"
-    "Report the findings from both together. If a pass returns nothing, say so "
+    "Grade every finding from both passes and your own reading by "
+    "the skill's section 4, drop what fails the evidence gate (section 5), "
+    "and report in the format of section 8. If a pass returns nothing, say so "
     "explicitly rather than omitting it."
 )
 
