@@ -116,7 +116,7 @@ Fonts go to `~/Library/Fonts` on macOS and `~/.local/share/fonts` on Linux. They
 ├── tmux/               tmux.conf and tmux.conf.local
 ├── git/                gitconfig, global gitignore, hook dispatcher (templates/hooks) and hooks (hooks)
 ├── claude/             Claude Code: hooks, statusline, skills, shared settings
-├── bin/                small scripts, on the PATH (secrets-refresh renders ~/.localrc from 1Password)
+├── bin/                small scripts, on the PATH (secrets-refresh renders ~/.localrc from the system keychain)
 └── resources/          themes, i3 helper scripts, screenshots
 ```
 
@@ -145,7 +145,7 @@ Personal instructions (`claude/CLAUDE.md`), work-specific hooks, the redshift lo
 
 ### Secrets
 
-Secrets are not in this repository and not in a file under version control. `~/.dotfiles-private/localrc.tpl` is a template of `~/.localrc` in which each secret is a 1Password reference (`op://Vault/Item/field`). `secrets-refresh` (in `bin/`, on the PATH) renders it with the 1Password CLI `op inject` into `~/.localrc` (mode 600) and replaces the file only when that succeeded; it needs `op` installed and signed in. The shell never calls `op`: it only sources the rendered `~/.localrc`, so startup stays fast. Run `secrets-refresh` on a new machine and after changing a secret in 1Password; which items to create is in the README of the private repository.
+Secrets are not in this repository and not in a file under version control. `~/.dotfiles-private/localrc.tpl` is a template of `~/.localrc` in which each secret is a placeholder such as `{{ keychain:codestral }}`. `secrets-refresh` (in `bin/`, on the PATH) fills them from the system keychain, which is free and part of the system: the macOS Keychain, or on Linux the Secret Service (`secret-tool`, GNOME Keyring or KWallet). It writes `~/.localrc` (mode 600) only when every secret was found, and otherwise prints the command that stores the missing one. Store a secret once with `security add-generic-password -a "$USER" -s NAME -w` on macOS or `secret-tool store --label=NAME service NAME` on Linux; both ask for the value without showing it. The shell never reads the keychain: it only sources the rendered `~/.localrc`, so startup stays fast. Run `secrets-refresh` on a new machine and after changing a secret.
 
 ## Tools and where their config lives
 
@@ -256,7 +256,7 @@ The default Node version from nvm is on the `PATH` in every new shell, but nvm i
 
 ### Personal settings and secrets
 
-Put machine-specific settings and private aliases into `~/.localrc`, a plain file outside the repository; `.zshrc` sources it. API keys come from 1Password, see [Secrets](#secrets); `secrets-refresh` overwrites `~/.localrc` from the template in the private repository, so settings that should survive go there too:
+Put machine-specific settings and private aliases into `~/.localrc`, a plain file outside the repository; `.zshrc` sources it. API keys come from the system keychain, see [Secrets](#secrets); `secrets-refresh` overwrites `~/.localrc` from the template in the private repository, so settings that should survive go there too:
 
 ```bash
 export GITHUB_TOKEN="…"

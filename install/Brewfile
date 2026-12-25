@@ -67,5 +67,4 @@ cask "font-monaspace"
 
 # GUI applications
 cask "docker"
-cask "1password-cli"
 cask "sublime-merge"
