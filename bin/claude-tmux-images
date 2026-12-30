@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Run claude so that image thumbnails of background sessions reach kitty through tmux.
+
+An attached background session does not know it is inside tmux and sends its kitty images bare,
+which tmux swallows. This runs the given command on its own pty and wraps exactly those image
+sequences in tmux's passthrough; every other byte goes through unchanged. A thumbnail whose picture
+was never sent here (it came while the chat was closed) is asked for with one Ctrl+L. Needs
+CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1 in ~/.claude/settings.json and tmux `allow-passthrough all`.
+
+    claude-tmux-images ~/.local/bin/claude [arguments]
+    claude-tmux-images --self-check
+"""
+import fcntl
+import os
+import pty
+import re
+import select
+import signal
+import sys
+import termios
+import tty
+
+# A doubled escape in front means the sequence is already inside a passthrough
+BARE_IMAGE = re.compile(rb"(?<!\x1b)\x1b_G[^\x1b]*\x1b\\")
+UNFINISHED_IMAGE = re.compile(rb"(?<!\x1b)\x1b(?:_(?:G[^\x1b]*\x1b?)?)?\Z")
+SENT_IMAGE = re.compile(rb"\x1b_G[^;\x1b]*\bi=(\d+)")
+# kitty finds the picture of a placeholder cell (U+10EEEE) by the number in its text colour
+SHOWN_IMAGE = re.compile(rb"\x1b\[38;2;(\d+);(\d+);(\d+)m(?:\x1b\[[\d;]*m)*\xf4\x8e\xbb\xae")
+LONGEST_SHOWN_IMAGE = 64
+REDRAW = b"\x0c"
+# tmux drops a sequence above its 1 MB input buffer anyway
+LONGEST_HELD_IMAGE = 1 << 20
+
+
+def wrap_for_tmux(match):
+    return b"\x1bPtmux;" + match.group().replace(b"\x1b", b"\x1b\x1b") + b"\x1b\\"
+
+
+def split_output(output):
+    """Return what can be written now and the unfinished image to hold back until the next read."""
+    unfinished = UNFINISHED_IMAGE.search(output)
+    end = unfinished.start() if unfinished and len(output) - unfinished.start() < LONGEST_HELD_IMAGE else len(output)
+    return BARE_IMAGE.sub(wrap_for_tmux, output[:end]), output[end:]
+
+
+class Pictures:
+    """Knows which pictures went to the terminal and which thumbnails still lack theirs."""
+
+    def __init__(self):
+        self.requested = set()
+        self.tail = b""
+
+    def are_missing(self, output):
+        self.requested.update(int(number) for number in SENT_IMAGE.findall(output))
+        output = self.tail + output
+        self.tail = output[-LONGEST_SHOWN_IMAGE:]
+        shown = {int(red) << 16 | int(green) << 8 | int(blue) for red, green, blue in SHOWN_IMAGE.findall(output)}
+        missing = shown - self.requested
+        self.requested |= missing
+        return bool(missing)
+
+
+def write_all(descriptor, data):
+    while data:
+        data = data[os.write(descriptor, data):]
+
+
+def run(command):
+    process, terminal = pty.fork()
+    if process == 0:
+        os.execvp(command[0], command)
+
+    def copy_window_size(*_):
+        size = fcntl.ioctl(sys.stdin.fileno(), termios.TIOCGWINSZ, bytes(8))
+        fcntl.ioctl(terminal, termios.TIOCSWINSZ, size)
+
+    settings = termios.tcgetattr(sys.stdin)
+    exit_codes = []
+
+    def follow_child(*_):
+        changed, status = os.waitpid(process, os.WNOHANG | os.WUNTRACED)
+        if changed and os.WIFSTOPPED(status):  # Ctrl+Z: stop here too, go on together after `fg`
+            termios.tcsetattr(sys.stdin, termios.TCSADRAIN, settings)
+            os.kill(os.getpid(), signal.SIGSTOP)
+            tty.setraw(sys.stdin)
+            copy_window_size()
+            os.kill(process, signal.SIGCONT)
+        elif changed:
+            exit_codes.append(os.waitstatus_to_exitcode(status))
+
+    copy_window_size()
+    tty.setraw(sys.stdin)
+    signal.signal(signal.SIGWINCH, copy_window_size)
+    signal.signal(signal.SIGCHLD, follow_child)
+    for number in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(number, lambda received, _: os.kill(process, received))
+
+    pictures = Pictures()
+    held = b""
+    sources = [sys.stdin.fileno(), terminal]
+    try:
+        while True:
+            is_ending = exit_codes or terminal not in sources
+            readable = select.select(sources, [], [], 0.02 if is_ending else 1)[0]
+            if exit_codes and not readable:
+                write_all(sys.stdout.fileno(), held)
+                return exit_codes[0]
+            for source in readable:
+                try:
+                    data = os.read(source, 65536)
+                except OSError:  # Linux reports the closed pty as an error, macOS as an empty read
+                    data = b""
+                if source == terminal and data:
+                    ready, held = split_output(held + data)
+                    write_all(sys.stdout.fileno(), ready)
+                    if pictures.are_missing(ready):
+                        write_all(terminal, REDRAW)
+                elif data:
+                    write_all(terminal, data)
+                else:
+                    sources.remove(source)
+    finally:
+        termios.tcsetattr(sys.stdin, termios.TCSAFLUSH, settings)
+
+
+def self_check():
+    image = b"\x1b_Ga=T,U=1;AAAA\x1b\\"
+    wrapped = b"\x1bPtmux;\x1b\x1b_Ga=T,U=1;AAAA\x1b\x1b\\\x1b\\"
+    stream = b"a\x1b[1mb" + image + image + b"\x1b]0;t\x07" + wrapped + b"c"
+    expected = b"a\x1b[1mb" + wrapped + wrapped + b"\x1b]0;t\x07" + wrapped + b"c"
+    for size in range(1, len(stream) + 1):
+        written = held = b""
+        for start in range(0, len(stream), size):
+            ready, held = split_output(held + stream[start:start + size])
+            written += ready
+        assert written + held == expected, (size, written + held)
+
+    thumbnail = b"\x1b[38;2;0;1;2m\xf4\x8e\xbb\xae"
+    pictures = Pictures()
+    assert not pictures.are_missing(b"\x1b_Ga=T,U=1,i=258,c=30;AAAA\x1b\\" + thumbnail)
+    assert not pictures.are_missing(b"\x1b[38;2;0;1;3m") and pictures.are_missing(b"\xf4\x8e\xbb\xae")
+    assert not pictures.are_missing(b"\x1b[38;2;0;1;3m\xf4\x8e\xbb\xae"), "asks once per picture"
+    print("ok")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--self-check"]:
+        self_check()
+    else:
+        code = run(sys.argv[1:])
+        sys.exit(code if code >= 0 else 128 - code)

@@ -251,6 +251,10 @@ The default Node version from nvm is on the `PATH` in every new shell, but nvm i
 ### kitty
 
 - Clicking a link to an image, from any program and inside tmux too, shows the image full size over the window. Any key closes it (`config/kitty/open-actions.conf`).
+- Claude Code shows images as thumbnails in the chat, in background sessions and inside tmux too. A click enlarges them, `Ctrl+L` fills an empty box. In tmux, `claude` runs through [`bin/claude-tmux-images`](bin/claude-tmux-images), which explains why at the top.
+
+  ![Claude Code background session in tmux showing a picture of two foxes as a thumbnail above the answer](resources/screenshots/claude-thumbnails.png)
+
 - Remote control is on for local programs only (`allow_remote_control socket-only`), so `kitten @` can open windows and overlays.
 - On i3, `config/kitty/solo_opacity.py` makes a window opaque when it is the only one on its workspace.
 

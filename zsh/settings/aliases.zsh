@@ -113,5 +113,14 @@ export DEEPSEEK_MODEL=deepseek-reasoner
 export DEEPSEEK_SMALL_FAST_MODEL=deepseek-chat
 export DEEPSEEK_CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 
+# In kitty inside tmux through a filter, so that background sessions show their image thumbnails too
+claude() {
+  if [[ -n $TMUX && -n $KITTY_WINDOW_ID && -t 0 && -t 1 ]]; then
+    claude-tmux-images "$(whence -p claude)" "$@"
+  else
+    command claude "$@"
+  fi
+}
+
 alias zc='ANTHROPIC_BASE_URL=${Z_AI_BASE_URL} ANTHROPIC_AUTH_TOKEN=${Z_AI_AUTH_TOKEN} claude'
 alias dc='ANTHROPIC_BASE_URL=${DEEPSEEK_BASE_URL} ANTHROPIC_AUTH_TOKEN=${DEEPSEEK_AUTH_TOKEN} API_TIMEOUT_MS=${DEEPSEEK_API_TIMEOUT_MS} ANTHROPIC_MODEL=${DEEPSEEK_MODEL} ANTHROPIC_SMALL_FAST_MODEL=${DEEPSEEK_SMALL_FAST_MODEL} CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=${DEEPSEEK_CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC} claude'
