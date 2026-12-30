@@ -27,6 +27,7 @@ brew "universal-ctags"
 # brew "git-flow-avh"
 brew "lazygit"
 brew "gh"
+brew "hub"
 brew "diff-so-fancy"
 
 # Language tools

@@ -221,6 +221,8 @@ Leader is `space`, local leader is `,`. Every search goes through fzf-lua instea
 |---|---|
 | `space e` | toggle Neo-tree |
 | `space f f` | find files |
+| `space s` / `space h` | find files / open buffers, short forms of `space f f` and `space f b` |
+| `space a` / `space y` | find all files with hidden and ignored ones / uncommitted files |
 | `space f w` | search text in all files |
 | `space f c` | search the word under the cursor |
 | `space f b` | open buffers |
@@ -244,7 +246,7 @@ Leader is `space`, local leader is `,`. Every search goes through fzf-lua instea
 
 ### Node
 
-The default Node version from nvm is on the `PATH` in every new shell, but nvm itself only loads on the first `nvm`, `node`, `npm`, `npx` or `yarn`, which keeps the shell start fast. A folder with an `.nvmrc` switches to its version when you `cd` into it.
+The default Node version from nvm is on the `PATH` in every new shell, but nvm itself only loads on the first `nvm`, `node`, `npm`, `npx` or `yarn`, which keeps the shell start fast. A shell started in a folder with an `.nvmrc` uses that version; after a `cd`, run `nvm use`.
 
 ### kitty
 

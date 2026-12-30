@@ -91,6 +91,8 @@
     ag = "!sh -c 'git ls-files -m -o --exclude-standard | grep $1 | xargs git add --all' -"
     # add all
     aa = !git ls-files -d | xargs git rm && git ls-files -m -o --exclude-standard | xargs git add
+    # remove grep - Remove found files that are NOT under version control, after showing them
+    rg = "!f() { files=$(git ls-files --others --exclude-standard | grep -- \"$1\"); [ -n \"$files\" ] || return 0; echo \"$files\"; printf 'Delete these untracked files? [y/N] '; read answer && [ \"$answer\" = y ] && echo \"$files\" | tr '\\n' '\\0' | xargs -0 rm; }; f"
 
     # Kaleidoscope commands
     dkal = difftool -y -t Kaleidoscope
@@ -124,6 +126,9 @@
 [push]
     # push will only do the current branch, not all branches
     default = current
+[branch]
+    # set up 'git pull' to rebase instead of merge
+    autosetuprebase = always
 [diff]
     renames = copies
     mnemonicprefix = true

@@ -61,7 +61,7 @@ return {
               maps.n["<Leader>fw"] = { fzf "live_grep", desc = "Find words in all files" }
             end
           end
-          maps.n["<Leader>f<CR>"] = { fzf "resume", desc = "Resume previous search" }
+          maps.n["<Leader>f<CR>"] = { fzf "live_grep_resume", desc = "Resume previous search" }
 
           if vim.fn.executable "git" == 1 then
             maps.n["<Leader>g"] = vim.tbl_get(opts, "_map_sections", "g")

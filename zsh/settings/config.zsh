@@ -19,6 +19,8 @@ setopt HIST_IGNORE_ALL_DUPS
 setopt INC_APPEND_HISTORY SHARE_HISTORY
 setopt APPEND_HISTORY
 
+setopt COMPLETE_ALIASES
+
 # make terminal command navigation sane again
 bindkey '^[^[[D' backward-word
 bindkey '^[^[[C' forward-word

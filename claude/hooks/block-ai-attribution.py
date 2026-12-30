@@ -10,7 +10,7 @@ Denies, before it runs, any shell command that
 
 The git hooks catch every commit made on this machine; this hook catches the
 attempt in Claude Code itself, including the one way around the git hooks.
-Fails open, with a warning on stderr, when the pattern file is missing.
+Fails closed on a missing pattern file: the commit waits until it is back.
 """
 import json
 import os
@@ -82,8 +82,7 @@ def main():
     try:
         patterns = attribution_patterns()
     except OSError:
-        print(f"block-ai-attribution: {PATTERNS_FILE} is missing, attribution lines are not checked", file=sys.stderr)
-        return
+        deny(f"{PATTERNS_FILE} is missing, so AI attribution lines cannot be checked. Restore it first.")
 
     for pattern in patterns:
         if pattern.search(command):

@@ -3,6 +3,10 @@ local utils = require("user.utils")
 ---@type LazySpec
 return {
   {
+    "stevearc/resession.nvim",
+    opts = { autosave = { enabled = true, interval = 60, notify = false } },
+  },
+  {
     "AstroNvim/astrocore",
     ---@type AstroCoreOpts
     opts = {
@@ -36,10 +40,10 @@ return {
       },
       autocmds = {
         git_branch_sessions = {
-          -- auto save directory sessions on leaving
+          -- auto save directory sessions on every file write and on leaving, so a crash loses nothing
           {
-            event = "VimLeavePre",
-            desc = "Save git branch directory sessions on close",
+            event = { "BufWritePre", "VimLeavePre" },
+            desc = "Save git branch directory sessions on write and close",
             callback = vim.schedule_wrap(function()
               if require("astrocore.buffer").is_valid_session() then
                 require("resession").save(
@@ -49,19 +53,7 @@ return {
               end
             end),
           },
-          -- restore the session of this directory and git branch when neovim was started without file arguments
-          {
-            event = "VimEnter",
-            desc = "Restore the directory session of the current git branch",
-            nested = true, -- trigger other autocommands as buffers open
-            callback = function()
-              if vim.fn.argc() ~= 0 then return end
-              require("resession").load(
-                utils.get_session_name(),
-                { dir = "dirsession", silence_errors = true }
-              )
-            end,
-          },
+          -- no auto restore on start: the dashboard offers "Load Directory Session" (key s, plugins/user.lua)
         },
       },
     },

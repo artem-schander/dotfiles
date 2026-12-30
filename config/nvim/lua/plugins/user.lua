@@ -91,6 +91,28 @@ return {
         desc = "Toggle Invisible Characters",
       }
 
+      -- Quick access to the most used searches: intentional shortcuts for <Leader>ff, fb, fF and gt, keep them
+      maps.n["<Leader>s"] = {
+        function() require("fzf-lua").files() end,
+        desc = "Find Files",
+      }
+      maps.n["<Leader>h"] = {
+        function() require("fzf-lua").buffers() end,
+        desc = "Find buffers",
+      }
+      maps.n["<Leader>a"] = {
+        function()
+          require("fzf-lua").files {
+            fd_opts = "--color=never --type f --hidden --follow --no-ignore",
+            rg_opts = "--color=never --files --hidden --follow --no-ignore",
+          }
+        end,
+        desc = "Find All Files",
+      }
+      maps.n["<Leader>y"] = {
+        function() require("fzf-lua").git_status() end,
+        desc = "Find uncommitted files",
+      }
       maps.n["<Leader>j"] = {
         function() require("fzf-lua").grep_project() end,
         desc = "Find Text",
